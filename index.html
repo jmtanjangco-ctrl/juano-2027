@@ -37,8 +37,9 @@
   header { background: var(--card); padding: 18px 6%; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   header h1 { margin: 0; color: var(--primary); font-size: 22px; }
   header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
-  .header-right { display: flex; align-items: center; gap: 8px; }
-  .streak-pill { background: var(--primary-soft); color: var(--primary); padding: 7px 13px; border-radius: 20px; font-weight: bold; font-size: 13px; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .streak-pill { background: var(--primary-soft); color: var(--primary); padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12.5px; white-space: nowrap; }
+  .sync-pill { background: var(--success-soft); color: var(--success); padding: 6px 11px; border-radius: 20px; font-weight: 600; font-size: 12px; white-space: nowrap; }
   .icon-btn { background: var(--primary-soft); color: var(--primary); border: 0; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
   nav { display: flex; gap: 8px; overflow-x: auto; padding: 12px 5%; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
   nav::-webkit-scrollbar { display: none; }
@@ -107,9 +108,29 @@
   .swatch-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
   #themeModal { display: none; margin-bottom: 16px; }
   #themeModal.open { display: block; animation: fadeIn 0.2s ease; }
+  #authOverlay { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px 22px; width: 100%; max-width: 390px; box-shadow: 0 8px 28px rgba(0,0,0,0.08); }
+  .auth-card h1 { margin: 0 0 4px; color: var(--primary); font-size: 24px; }
 </style>
 </head>
 <body>
+
+<!-- AUTH / CLOUD LOGIN OVERLAY -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <h1>JUANO 2027</h1>
+    <p class="muted" style="margin-bottom:16px">Sign in to sync your phone and laptop automatically.</p>
+    <label>Email</label>
+    <input id="authEmail" type="email" placeholder="you@email.com">
+    <label>Password</label>
+    <input id="authPass" type="password" placeholder="At least 6 characters">
+    <div class="btn-row" style="margin-top:8px">
+      <button class="action" style="flex:1" onclick="authSignIn()">Sign In</button>
+      <button class="action secondary" style="flex:1" onclick="authSignUp()">Create Account</button>
+    </div>
+    <div class="status-msg" id="authStatus" style="margin-top:12px"></div>
+  </div>
+</div>
 
 <header>
   <div>
@@ -117,9 +138,11 @@
     <p>Build better habits. Grow every day.</p>
   </div>
   <div class="header-right">
+    <div class="sync-pill" id="syncPill">☁️ Local</div>
     <div class="streak-pill" id="streakBadge">🔥 0 day streak</div>
     <button class="icon-btn" onclick="toggleThemePanel()" title="Customize colors">🎨</button>
     <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+    <button class="action secondary small" onclick="authSignOut()" title="Sign out">Sign Out</button>
   </div>
 </header>
 
@@ -175,7 +198,6 @@
         <div class="stat-box"><div class="stat" id="todayActive">0m</div><div class="muted">Active minutes</div></div>
         <div class="stat-box"><div class="stat" id="todayFaithDone">0/5</div><div class="muted">Faith habits</div></div>
       </div>
-
       <div class="progress-wrap">
         <div class="progress-label"><span>Protein Goal</span><span id="progProteinTxt">0 / 100g</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progProteinBar" style="width:0%"></div></div>
@@ -286,7 +308,6 @@
         <button onclick="showSportTab('sp-other', this)">🏋️ Gym / All</button>
       </div>
 
-      <!-- GOLF SUB-TAB -->
       <div id="sp-golf" class="subpanel active">
         <div class="grid" style="margin-bottom:12px">
           <div class="stat-box"><div class="stat" id="golfHcpStat">14</div><div class="muted">Current Handicap</div></div>
@@ -306,7 +327,6 @@
         <div class="verse-banner">
           <p id="break80Banner"><strong>Goal: Break 80</strong> from the Blue & White tees, and drop from <strong>14 handicap</strong> to single digits (9 or lower).</p>
         </div>
-
         <h3 style="margin-top:14px">Log a Golf Round / Session</h3>
         <div class="two-col">
           <div>
@@ -344,7 +364,6 @@
         <div id="golfList"></div>
       </div>
 
-      <!-- PADEL SUB-TAB -->
       <div id="sp-padel" class="subpanel">
         <h3>Log a Padel Session</h3>
         <div class="two-col">
@@ -368,7 +387,6 @@
         <div id="padelList"></div>
       </div>
 
-      <!-- PICKLEBALL SUB-TAB -->
       <div id="sp-pickle" class="subpanel">
         <h3>Log a Pickleball Session</h3>
         <div class="two-col">
@@ -392,7 +410,6 @@
         <div id="pickleList"></div>
       </div>
 
-      <!-- OTHER / ALL SUB-TAB -->
       <div id="sp-other" class="subpanel">
         <h3>Log Gym / Basketball / Other</h3>
         <div class="two-col">
@@ -430,7 +447,6 @@
         <p id="dailyPrompt"></p>
         <div class="muted" id="dailyPromptRef" style="margin-top:4px;font-weight:600"></div>
       </div>
-
       <div class="subnav">
         <button class="active" onclick="showFaithTab('f-today', this)">Today</button>
         <button onclick="showFaithTab('f-journal', this)">Journal (SOAP)</button>
@@ -438,13 +454,11 @@
         <button onclick="showFaithTab('f-sermon', this)">Sermon Notes</button>
         <button onclick="showFaithTab('f-verses', this)">Saved Verses</button>
       </div>
-
       <div id="f-today" class="subpanel active">
         <h3>Daily Devotional Checklist</h3>
         <p class="muted" style="margin-bottom:10px">Resets automatically each new day.</p>
         <div id="faithChecklist"></div>
       </div>
-
       <div id="f-journal" class="subpanel">
         <label>S — Scripture (Passage read)</label>
         <input id="bible" placeholder="e.g. Proverbs 3:5-6">
@@ -457,7 +471,6 @@
         <button class="action" id="faithSaveBtn" onclick="addFaith()">Save reflection</button>
         <div id="faithEntries"></div>
       </div>
-
       <div id="f-prayer" class="subpanel">
         <label>Who or what are you praying for?</label>
         <input id="prayerTitle" placeholder="e.g. Family, discipline, upcoming tournament">
@@ -470,7 +483,6 @@
         </div>
         <div id="prayerList"></div>
       </div>
-
       <div id="f-sermon" class="subpanel">
         <label>Sermon / Study Title</label>
         <input id="sermonTitle" placeholder="e.g. Building Strong Foundations">
@@ -481,7 +493,6 @@
         <button class="action" onclick="addSermon()">Save sermon notes</button>
         <div id="sermonList"></div>
       </div>
-
       <div id="f-verses" class="subpanel">
         <label>Verse Reference</label>
         <input id="verseRef" placeholder="e.g. Philippians 4:13">
@@ -551,8 +562,8 @@
     </div>
 
     <div class="card">
-      <h2>Move Data Between Phone & Laptop</h2>
-      <p class="muted" style="margin-top:-4px">Export a backup file from one device and import it on another.</p>
+      <h2>Manual Backup (.json)</h2>
+      <p class="muted" style="margin-top:-4px">Your data syncs automatically via Firebase, but you can also download a backup anytime.</p>
       <div class="btn-row" style="margin-top:10px">
         <button class="action" onclick="exportData()">Export Backup (.json)</button>
         <button class="action secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
@@ -562,6 +573,99 @@
     </div>
   </section>
 </main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC5XQHwQp_69q7Vmd2Bbgf9Xr3h3yxOHWs",
+  authDomain: "juano-2027.firebaseapp.com",
+  projectId: "juano-2027",
+  storageBucket: "juano-2027.firebasestorage.app",
+  messagingSenderId: "860447977033",
+  appId: "1:860447977033:web:11623166b8170cf15bd998",
+  measurementId: "G-TJL4CEK65V"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let unsubSnapshot = null;
+
+function setSyncStatus(text) {
+  document.getElementById('syncPill').textContent = text;
+}
+
+window.authSignIn = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  document.getElementById('authStatus').textContent = 'Signing in...';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    document.getElementById('authStatus').textContent = '';
+  } catch (err) {
+    document.getElementById('authStatus').textContent = err.message;
+  }
+};
+
+window.authSignUp = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  document.getElementById('authStatus').textContent = 'Creating account...';
+  try {
+    await createUserWithEmailAndPassword(auth, email, pass);
+    document.getElementById('authStatus').textContent = '';
+  } catch (err) {
+    document.getElementById('authStatus').textContent = err.message;
+  }
+};
+
+window.authSignOut = async () => {
+  await signOut(auth);
+};
+
+window.pushToCloud = async (payload) => {
+  if (!currentUser) return;
+  setSyncStatus('☁️ Saving...');
+  try {
+    await setDoc(doc(db, 'users', currentUser.uid), payload);
+    setSyncStatus('☁️ Synced');
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('⚠️ Sync Error');
+  }
+};
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+  if (user) {
+    document.getElementById('authOverlay').style.display = 'none';
+    setSyncStatus('☁️ Connecting...');
+    const userRef = doc(db, 'users', user.uid);
+    unsubSnapshot = onSnapshot(userRef, (snap) => {
+      if (snap.exists()) {
+        window.applyCloudData(snap.data());
+        setSyncStatus('☁️ Synced');
+      } else {
+        // First time user: upload existing local data automatically
+        window.pushToCloud(window.getAppState());
+        setSyncStatus('☁️ Synced');
+      }
+    }, (err) => {
+      console.error(err);
+      setSyncStatus('⚠️ Offline');
+    });
+  } else {
+    document.getElementById('authOverlay').style.display = 'flex';
+    setSyncStatus('☁️ Signed Out');
+  }
+});
+</script>
 
 <script>
 const keys = ['meals', 'activities', 'faithEntries', 'learningEntries', 'prayerRequests', 'sermonNotes', 'savedVerses'];
@@ -602,7 +706,34 @@ let golfStats = JSON.parse(localStorage.getItem('golfStats') || '{"handicap":14,
 let customColors = JSON.parse(localStorage.getItem('customColors') || '{"primary":"#2778c7","bg":"#f3f8ff","soft":"#eaf3ff"}');
 let filters = { meals: false, activities: false, learningEntries: false };
 let prayerFilterMode = 'all';
-let editState = { meals: null, faithEntries: null, learningEntries: null };
+let editState = { meals: null };
+
+window.getAppState = () => ({ data, waterLog, faithChecklistLog, goals, golfStats, customColors, updatedAt: new Date().toISOString() });
+
+window.applyCloudData = (cloud) => {
+  if (cloud.data) keys.forEach(k => { if (Array.isArray(cloud.data[k])) data[k] = cloud.data[k]; });
+  if (cloud.waterLog) waterLog = cloud.waterLog;
+  if (cloud.faithChecklistLog) faithChecklistLog = cloud.faithChecklistLog;
+  if (cloud.goals) goals = cloud.goals;
+  if (cloud.golfStats) golfStats = cloud.golfStats;
+  if (cloud.customColors) { customColors = cloud.customColors; applyColorsToCSS(); }
+  saveLocalOnly();
+  render();
+};
+
+function saveLocalOnly() {
+  keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])));
+  localStorage.setItem('waterLog', JSON.stringify(waterLog));
+  localStorage.setItem('faithChecklistLog', JSON.stringify(faithChecklistLog));
+  localStorage.setItem('goals', JSON.stringify(goals));
+  localStorage.setItem('golfStats', JSON.stringify(golfStats));
+  localStorage.setItem('customColors', JSON.stringify(customColors));
+}
+
+function save() {
+  saveLocalOnly();
+  if (window.pushToCloud) window.pushToCloud(window.getAppState());
+}
 
 function applyColorsToCSS() {
   const root = document.documentElement;
@@ -617,8 +748,8 @@ function applyColorsToCSS() {
 }
 function applyPreset(primary, bg, soft) {
   customColors = { primary, bg, soft };
-  localStorage.setItem('customColors', JSON.stringify(customColors));
   applyColorsToCSS();
+  save();
 }
 function applyCustomColors() {
   customColors = {
@@ -626,12 +757,10 @@ function applyCustomColors() {
     bg: document.getElementById('pickBg').value,
     soft: document.getElementById('pickSoft').value
   };
-  localStorage.setItem('customColors', JSON.stringify(customColors));
   applyColorsToCSS();
+  save();
 }
-function toggleThemePanel() {
-  document.getElementById('themeModal').classList.toggle('open');
-}
+function toggleThemePanel() { document.getElementById('themeModal').classList.toggle('open'); }
 
 if (localStorage.getItem('theme') === 'dark') {
   document.body.classList.add('dark');
@@ -650,14 +779,6 @@ function toggleTheme() {
   } else {
     applyColorsToCSS();
   }
-}
-
-function save() {
-  keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])));
-  localStorage.setItem('waterLog', JSON.stringify(waterLog));
-  localStorage.setItem('faithChecklistLog', JSON.stringify(faithChecklistLog));
-  localStorage.setItem('goals', JSON.stringify(goals));
-  localStorage.setItem('golfStats', JSON.stringify(golfStats));
 }
 
 function show(id, btn) {
@@ -701,7 +822,6 @@ function calculateStreak() {
   return streak;
 }
 
-// Nutrition & Weight
 function saveWeight() {
   const cw = Number(document.getElementById('weightInput').value);
   const gw = Number(document.getElementById('weightGoalInput').value);
@@ -750,13 +870,9 @@ function changeWater(delta) {
   save(); render();
 }
 
-// Golf & Sports
 function saveHandicap() {
   const val = Number(document.getElementById('hcpInput').value);
-  if (!isNaN(val)) {
-    golfStats.handicap = val;
-    save(); render();
-  }
+  if (!isNaN(val)) { golfStats.handicap = val; save(); render(); }
 }
 function addSportActivity(sport) {
   let type = sport, duration = 0, notes = '', golfType = '', golfTee = '', golfScore = '', matchType = '';
@@ -792,7 +908,6 @@ function addSportActivity(sport) {
   save(); render();
 }
 
-// Faith
 function toggleFaithHabit(id) {
   const t = todayKey();
   if (!faithChecklistLog[t]) faithChecklistLog[t] = {};
@@ -849,8 +964,6 @@ function addSavedVerse() {
   document.getElementById('verseText').value = '';
   save(); render();
 }
-
-// Learning
 function addLearning() {
   const title = document.getElementById('learning').value.trim();
   const notes = document.getElementById('learningNotes').value.trim();
@@ -884,12 +997,8 @@ function formatActivityHtml(x) {
   if (x.duration) meta.push(`${x.duration} min`);
   return `<strong>${escapeHtml(x.type)}</strong>${meta.length ? ' · ' + meta.join(' · ') : ''}${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`;
 }
-
 function renderFilteredActivities(containerId, filterType) {
-  const items = data.activities
-    .map((x, idx) => ({ x, idx }))
-    .filter(({ x }) => x.type === filterType)
-    .reverse();
+  const items = data.activities.map((x, idx) => ({ x, idx })).filter(({ x }) => x.type === filterType).reverse();
   document.getElementById(containerId).innerHTML = items.length ? items.map(({ x, idx }) =>
     `<div class="entry">
       <div class="entry-content">${formatActivityHtml(x)}<div class="muted">${x.date || ''}</div></div>
@@ -897,13 +1006,9 @@ function renderFilteredActivities(containerId, filterType) {
     </div>`
   ).join('') : `<p class="muted" style="margin-top:8px">No ${filterType} entries yet.</p>`;
 }
-
 function renderList(id, key, format, editFnName) {
   const t = todayKey();
-  const items = data[key]
-    .map((x, idx) => ({ x, idx }))
-    .filter(({ x }) => !filters[key] || entryDateKey(x) === t)
-    .reverse();
+  const items = data[key].map((x, idx) => ({ x, idx })).filter(({ x }) => !filters[key] || entryDateKey(x) === t).reverse();
   document.getElementById(id).innerHTML = items.length ? items.map(({ x, idx }) =>
     `<div class="entry">
       <div class="entry-content">${format(x)}<div class="muted">${x.date || ''}</div></div>
@@ -914,7 +1019,6 @@ function renderList(id, key, format, editFnName) {
     </div>`
   ).join('') : '<p class="muted" style="margin-top:8px">No entries yet.</p>';
 }
-
 function renderChart(containerId, values, labels) {
   const maxVal = Math.max(...values, 1);
   document.getElementById(containerId).innerHTML = values.map((v, i) => {
@@ -926,7 +1030,6 @@ function renderChart(containerId, values, labels) {
     </div>`;
   }).join('');
 }
-
 function saveGoals() {
   goals.protein = Math.max(1, Number(document.getElementById('goalProtein').value) || 100);
   goals.water = Math.max(1, Number(document.getElementById('goalWater').value) || 8);
@@ -954,7 +1057,6 @@ function render() {
   document.getElementById('todayFaithDone').textContent = `${todayFaithCount}/${faithHabits.length}`;
   document.getElementById('todayLabel').textContent = new Date().toLocaleDateString();
 
-  // Weight Progress
   const wStart = Number(goals.weightStart) || 110;
   const wCur = Number(goals.weightCurrent) || 110;
   const wGoal = Number(goals.weightGoal) || 120;
@@ -966,7 +1068,6 @@ function render() {
   document.getElementById('nutWeightTxt').textContent = `${wCur} / ${wGoal}`;
   document.getElementById('nutWeightBar').style.width = wPct + '%';
 
-  // Progress Bars
   document.getElementById('progProteinTxt').textContent = `${todayProtein} / ${goals.protein}g`;
   document.getElementById('progProteinBar').style.width = Math.min(100, Math.round(todayProtein / goals.protein * 100)) + '%';
   document.getElementById('progWaterTxt').textContent = `${todayWater} / ${goals.water} glasses`;
@@ -974,7 +1075,6 @@ function render() {
   document.getElementById('progActiveTxt').textContent = `${todayActive} / ${goals.active} min`;
   document.getElementById('progActiveBar').style.width = Math.min(100, Math.round(todayActive / goals.active * 100)) + '%';
 
-  // Golf Stats
   const golfRounds = data.activities.filter(a => a.type === 'Golf' && Number(a.golfScore) > 0);
   const whiteScores = golfRounds.filter(r => r.golfTee === 'Whites').map(r => Number(r.golfScore));
   const blueScores = golfRounds.filter(r => r.golfTee === 'Blues').map(r => Number(r.golfScore));
@@ -991,12 +1091,10 @@ function render() {
   document.getElementById('dashBestBlue').textContent = bestBlue ?? '--';
   document.getElementById('dashBreak80').textContent = broke80 ? 'DONE!' : 'Goal';
 
-  // Goal inputs
   document.getElementById('goalProtein').value = goals.protein;
   document.getElementById('goalWater').value = goals.water;
   document.getElementById('goalActive').value = goals.active;
 
-  // Faith prompt & checklist
   const pIdx = new Date().getDate() % dailyPrompts.length;
   document.getElementById('dailyPrompt').textContent = dailyPrompts[pIdx].text;
   document.getElementById('dailyPromptRef').textContent = dailyPrompts[pIdx].ref;
@@ -1008,7 +1106,6 @@ function render() {
     </label>`;
   }).join('');
 
-  // Lists
   renderList('meals', 'meals', x => `<strong>${escapeHtml(x.name)}</strong> · ${x.protein}g protein`, 'editMeal');
   renderFilteredActivities('golfList', 'Golf');
   renderFilteredActivities('padelList', 'Padel');
@@ -1048,7 +1145,6 @@ function render() {
   renderList('savedVersesList', 'savedVerses', x => `<strong>${escapeHtml(x.ref)}</strong><span class="tag">${escapeHtml(x.tag)}</span>${x.text ? '<br>' + escapeHtml(x.text) : ''}`);
   renderList('learningEntries', 'learningEntries', x => `<strong>${escapeHtml(x.title)}</strong>${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`);
 
-  // Badges
   const golfCount = data.activities.filter(a => a.type === 'Golf').length;
   const badges = [
     { icon: '🌱', title: 'First Step', desc: 'Log your first entry', unlocked: totalLogs >= 1 },
@@ -1067,7 +1163,6 @@ function render() {
     </div>`
   ).join('');
 
-  // 7-day report & charts
   const cutoffStr = dateKeyOffset(6);
   const wMeals = data.meals.filter(x => entryDateKey(x) >= cutoffStr).length;
   const wActs = data.activities.filter(x => entryDateKey(x) >= cutoffStr);
@@ -1091,13 +1186,13 @@ function render() {
 }
 
 function exportData() {
-  const backup = { version: 3, exportedAt: new Date().toISOString(), data, waterLog, faithChecklistLog, goals, golfStats, customColors };
+  const backup = { version: 4, exportedAt: new Date().toISOString(), ...window.getAppState() };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `juano-2027-backup-${todayKey()}.json`;
   a.click();
-  document.getElementById('syncStatus').textContent = 'Backup downloaded! Send it to your phone to import.';
+  document.getElementById('syncStatus').textContent = 'Backup downloaded!';
 }
 function importData(event) {
   const file = event.target.files[0];
@@ -1106,14 +1201,9 @@ function importData(event) {
   reader.onload = e => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed.data) keys.forEach(k => { if (Array.isArray(parsed.data[k])) data[k] = parsed.data[k]; });
-      if (parsed.waterLog) waterLog = parsed.waterLog;
-      if (parsed.faithChecklistLog) faithChecklistLog = parsed.faithChecklistLog;
-      if (parsed.goals) goals = parsed.goals;
-      if (parsed.golfStats) golfStats = parsed.golfStats;
-      if (parsed.customColors) { customColors = parsed.customColors; localStorage.setItem('customColors', JSON.stringify(customColors)); applyColorsToCSS(); }
-      save(); render();
-      document.getElementById('syncStatus').textContent = 'Backup imported successfully!';
+      window.applyCloudData(parsed);
+      save();
+      document.getElementById('syncStatus').textContent = 'Backup imported and synced to cloud!';
     } catch {
       document.getElementById('syncStatus').textContent = 'Invalid backup file. Use a JUANO 2027 .json file.';
     }
