@@ -9,416 +9,62 @@
 <meta name="theme-color" content="#2778c7">
 <title>JUANO 2027</title>
 <style>
+  :root {
+    --bg: #f3f8ff;
+    --card: #ffffff;
+    --text: #20334d;
+    --muted: #6c8098;
+    --primary: #2778c7;
+    --primary-soft: #eaf3ff;
+    --border: #dce9f8;
+    --entry-bg: #f3f8ff;
+    --success: #2a8c55;
+    --success-soft: #e6f6ed;
+    --danger: #c94a4a;
+  }
+  body.dark {
+    --bg: #0f1722;
+    --card: #182334;
+    --text: #e8f0fb;
+    --muted: #93a7c0;
+    --primary: #4b9be8;
+    --primary-soft: #1f334d;
+    --border: #26364d;
+    --entry-bg: #121c2a;
+    --success: #46b575;
+    --success-soft: #153324;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f3f8ff; color: #20334d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; padding-bottom: 40px; }
-  header { background: #fff; padding: 20px 6%; border-bottom: 1px solid #dce9f8; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; color: #2778c7; font-size: 24px; }
-  header p { margin: 4px 0 0; color: #71839a; font-size: 14px; }
-  .streak-pill { background: #eaf3ff; color: #2778c7; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; white-space: nowrap; }
-  nav { display: flex; gap: 8px; overflow-x: auto; padding: 12px 5%; background: white; border-bottom: 1px solid #e6eff9; position: sticky; top: 0; z-index: 10; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; padding-bottom: 50px; transition: background 0.2s, color 0.2s; }
+  header { background: var(--card); padding: 18px 6%; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header h1 { margin: 0; color: var(--primary); font-size: 22px; }
+  header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .streak-pill { background: var(--primary-soft); color: var(--primary); padding: 7px 13px; border-radius: 20px; font-weight: bold; font-size: 13px; white-space: nowrap; }
+  .icon-btn { background: var(--primary-soft); color: var(--primary); border: 0; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+  nav { display: flex; gap: 8px; overflow-x: auto; padding: 12px 5%; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
   nav::-webkit-scrollbar { display: none; }
-  nav button { border: 0; border-radius: 20px; padding: 10px 16px; background: #eaf3ff; color: #2869a8; white-space: nowrap; cursor: pointer; font-weight: 500; font-size: 14px; }
-  nav button.active { background: #2778c7; color: white; }
-  main { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+  nav button { border: 0; border-radius: 20px; padding: 9px 15px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; cursor: pointer; font-weight: 600; font-size: 13.5px; }
+  nav button.active { background: var(--primary); color: white; }
+  main { max-width: 1000px; margin: 18px auto; padding: 0 14px; }
   section { display: none; }
-  section.active { display: block; }
-  .card { background: white; border: 1px solid #e0eaf5; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(39, 120, 199, 0.04); }
-  h2 { margin-top: 0; color: #2778c7; font-size: 19px; }
-  label { font-size: 14px; font-weight: 600; color: #36506f; }
-  input, textarea, select { width: 100%; padding: 12px; border: 1px solid #d5e2f0; border-radius: 10px; margin: 6px 0 14px; font: inherit; background: #fbfdff; }
-  input:focus, textarea:focus, select:focus { outline: 2px solid #b7d7f7; border-color: #2778c7; }
-  textarea { min-height: 85px; resize: vertical; }
-  .action { background: #2778c7; color: white; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer; font-weight: 600; font-size: 15px; }
+  section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
+  h2 { margin: 0 0 12px; color: var(--primary); font-size: 18px; }
+  h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
+  label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-top: 8px; }
+  input, textarea, select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; margin: 5px 0 10px; font: inherit; background: var(--bg); color: var(--text); }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+  textarea { min-height: 75px; resize: vertical; }
+  .action { background: var(--primary); color: white; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 600; font-size: 14px; }
   .action:active { transform: scale(0.98); }
-  .action.secondary { background: #eaf3ff; color: #2778c7; }
-  .action.small { padding: 8px 12px; font-size: 13px; }
-  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .stat { font-size: 28px; font-weight: bold; color: #2778c7; }
-  .muted { color: #71839a; font-size: 13px; margin-top: 4px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-  .stat-box { background: #f3f8ff; border-radius: 12px; padding: 14px; text-align: center; }
-  .entry { padding: 12px; background: #f3f8ff; border-radius: 10px; margin: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .entry-content { flex: 1; line-height: 1.4; }
-  .del-btn { background: transparent; border: 1px solid #f0c9c9; color: #c94a4a; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; flex-shrink: 0; }
-  .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .badge { border: 1px solid #e0eaf5; border-radius: 12px; padding: 12px; background: #f9fbff; opacity: 0.55; }
-  .badge.unlocked { opacity: 1; background: #eaf3ff; border-color: #9ec5ee; }
-  .badge-title { font-weight: bold; color: #20334d; font-size: 14px; }
-  .badge-desc { font-size: 12px; color: #71839a; margin-top: 3px; }
-  .status-msg { font-size: 13px; color: #2778c7; margin-top: 8px; min-height: 18px; }
-  .water-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .water-num { font-size: 32px; font-weight: bold; color: #2778c7; min-width: 40px; }
-</style>
-</head>
-<body>
-
-<header>
-  <div>
-    <h1>JUANO 2027</h1>
-    <p>Build better habits. Grow every day.</p>
-  </div>
-  <div class="streak-pill" id="streakBadge">🔥 0 day streak</div>
-</header>
-
-<nav>
-  <button class="active" onclick="show('dashboard', this)">Dashboard</button>
-  <button onclick="show('nutrition', this)">Nutrition</button>
-  <button onclick="show('fitness', this)">Fitness & Golf</button>
-  <button onclick="show('faith', this)">Faith</button>
-  <button onclick="show('mind', this)">Mental Growth</button>
-  <button onclick="show('reports', this)">Reports & Sync</button>
-</nav>
-
-<main>
-  <!-- DASHBOARD -->
-  <section id="dashboard" class="active">
-    <div class="card">
-      <h2>Today's Snapshot</h2>
-      <div class="grid">
-        <div class="stat-box"><div class="stat" id="todayProtein">0g</div><div class="muted">Protein today</div></div>
-        <div class="stat-box"><div class="stat" id="todayWater">0</div><div class="muted">Glasses of water</div></div>
-        <div class="stat-box"><div class="stat" id="streakCount">0</div><div class="muted">Day streak</div></div>
-        <div class="stat-box"><div class="stat" id="totalLogs">0</div><div class="muted">Total logs</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>All-Time Progress</h2>
-      <div class="grid">
-        <div class="stat-box"><div class="stat" id="mealCount">0</div><div class="muted">Meals logged</div></div>
-        <div class="stat-box"><div class="stat" id="activityCount">0</div><div class="muted">Activities logged</div></div>
-        <div class="stat-box"><div class="stat" id="faithCount">0</div><div class="muted">Faith habits</div></div>
-        <div class="stat-box"><div class="stat" id="learningCount">0</div><div class="muted">Learning notes</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Achievements & Badges</h2>
-      <div class="badges" id="badgesList"></div>
-    </div>
-  </section>
-
-  <!-- NUTRITION -->
-  <section id="nutrition">
-    <div class="card">
-      <h2>Hydration (Resets Daily)</h2>
-      <div class="water-controls">
-        <div class="water-num" id="waterCount">0</div>
-        <button class="action" onclick="changeWater(1)">+ Add glass</button>
-        <button class="action secondary" onclick="changeWater(-1)">- Undo</button>
-      </div>
-      <p class="muted">Today's date: <span id="todayLabel"></span></p>
-    </div>
-
-    <div class="card">
-      <h2>Nutrition Tracker</h2>
-      <p class="muted" style="margin-top:-6px">Protein logged today: <strong id="nutritionProteinTotal">0g</strong></p>
-      <label>What did you eat?</label>
-      <input id="meal" placeholder="e.g. Eggs, rice and fruit">
-      <label>Estimated protein (grams)</label>
-      <input id="protein" type="number" min="0" placeholder="e.g. 20">
-      <button class="action" onclick="addMeal()">Save meal</button>
-      <div id="meals"></div>
-    </div>
-  </section>
-
-  <!-- FITNESS & GOLF -->
-  <section id="fitness">
-    <div class="card">
-      <h2>Fitness & Golf</h2>
-      <label>Activity</label>
-      <select id="activity">
-        <option>Golf</option>
-        <option>Gym</option>
-        <option>Basketball</option>
-        <option>Padel</option>
-        <option>Pickleball</option>
-        <option>Running / Walking</option>
-        <option>Other</option>
-      </select>
-      <label>Duration (minutes)</label>
-      <input id="duration" type="number" min="0" placeholder="e.g. 60">
-      <label>Notes</label>
-      <textarea id="activityNotes" placeholder="How did it go? What did you practice?"></textarea>
-      <button class="action" onclick="addActivity()">Save activity</button>
-      <div id="activities"></div>
-    </div>
-  </section>
-
-  <!-- FAITH -->
-  <section id="faith">
-    <div class="card">
-      <h2>Faith Tracker</h2>
-      <label>Bible passage</label>
-      <input id="bible" placeholder="e.g. Matthew 5">
-      <label>Prayer / gratitude / reflection</label>
-      <textarea id="prayer" placeholder="Write your reflection..."></textarea>
-      <button class="action" onclick="addFaith()">Save reflection</button>
-      <div id="faithEntries"></div>
-    </div>
-  </section>
-
-  <!-- MENTAL GROWTH -->
-  <section id="mind">
-    <div class="card">
-      <h2>Mental Growth</h2>
-      <label>What did you learn or read?</label>
-      <input id="learning" placeholder="Book, topic or lesson">
-      <label>Your notes</label>
-      <textarea id="learningNotes" placeholder="What did you learn today?"></textarea>
-      <button class="action" onclick="addLearning()">Save entry</button>
-      <div id="learningEntries"></div>
-    </div>
-  </section>
-
-  <!-- REPORTS & SYNC -->
-  <section id="reports">
-    <div class="card">
-      <h2>Weekly Progress (Last 7 Days)</h2>
-      <p id="report">Start logging your habits to see your 7-day report.</p>
-      <button class="action secondary small" onclick="render()">Refresh report</button>
-    </div>
-
-    <div class="card">
-      <h2>Move Data Between Phone & Laptop</h2>
-      <p class="muted" style="margin-top:-6px">Export a backup file from one device and import it on another, or save it as a personal backup.</p>
-      <div class="btn-row" style="margin-top:12px">
-        <button class="action" onclick="exportData()">Export Backup (.json)</button>
-        <button class="action secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-      </div>
-      <div class="status-msg" id="syncStatus"></div>
-    </div>
-  </section>
-</main>
-
-<script>
-const keys = ['meals', 'activities', 'faithEntries', 'learningEntries'];
-const todayKey = () => {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-};
-
-let data = {};
-keys.forEach(k => {
-  data[k] = JSON.parse(localStorage.getItem(k) || '[]');
-});
-
-// Daily hydration tracker (auto-resets each new day)
-let waterLog = JSON.parse(localStorage.getItem('waterLog') || '{}');
-const oldWater = Number(localStorage.getItem('water') || 0);
-if (oldWater > 0 && Object.keys(waterLog).length === 0) {
-  waterLog[todayKey()] = oldWater;
-  localStorage.removeItem('water');
-  localStorage.setItem('waterLog', JSON.stringify(waterLog));
-}
-
-function save() {
-  keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])));
-  localStorage.setItem('waterLog', JSON.stringify(waterLog));
-}
-
-function show(id, btn) {
-  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-}
-
-function entryDateKey(entry) {
-  if (entry.isoDate) return entry.isoDate;
-  const parsed = new Date(entry.date);
-  if (!isNaN(parsed)) {
-    return parsed.getFullYear() + '-' + String(parsed.getMonth() + 1).padStart(2, '0') + '-' + String(parsed.getDate()).padStart(2, '0');
-  }
-  return todayKey();
-}
-
-function calculateStreak() {
-  const activeDates = new Set();
-  keys.forEach(k => data[k].forEach(x => activeDates.add(entryDateKey(x))));
-  Object.keys(waterLog).forEach(d => { if (waterLog[d] > 0) activeDates.add(d); });
-
-  let streak = 0;
-  let d = new Date();
-  let key = todayKey();
-
-  // If nothing logged today yet, check if streak is alive from yesterday
-  if (!activeDates.has(key)) {
-    d.setDate(d.getDate() - 1);
-    key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  while (activeDates.has(key)) {
-    streak++;
-    d.setDate(d.getDate() - 1);
-    key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  return streak;
-}
-
-function addMeal() {
-  const name = document.getElementById('meal').value.trim();
-  const protein = Number(document.getElementById('protein').value) || 0;
-  if (!name) return alert('Enter a meal first.');
-  data.meals.push({ name, protein, date: new Date().toLocaleDateString(), isoDate: todayKey() });
-  document.getElementById('meal').value = '';
-  document.getElementById('protein').value = '';
-  save(); render();
-}
-
-function changeWater(delta) {
-  const t = todayKey();
-  waterLog[t] = Math.max(0, (waterLog[t] || 0) + delta);
-  save(); render();
-}
-
-function addActivity() {
-  const type = document.getElementById('activity').value;
-  const duration = Number(document.getElementById('duration').value) || 0;
-  const notes = document.getElementById('activityNotes').value.trim();
-  data.activities.push({ type, duration, notes, date: new Date().toLocaleDateString(), isoDate: todayKey() });
-  document.getElementById('duration').value = '';
-  document.getElementById('activityNotes').value = '';
-  save(); render();
-}
-
-function addFaith() {
-  const bible = document.getElementById('bible').value.trim();
-  const prayer = document.getElementById('prayer').value.trim();
-  if (!bible && !prayer) return;
-  data.faithEntries.push({ bible, prayer, date: new Date().toLocaleDateString(), isoDate: todayKey() });
-  document.getElementById('bible').value = '';
-  document.getElementById('prayer').value = '';
-  save(); render();
-}
-
-function addLearning() {
-  const title = document.getElementById('learning').value.trim();
-  const notes = document.getElementById('learningNotes').value.trim();
-  if (!title && !notes) return;
-  data.learningEntries.push({ title, notes, date: new Date().toLocaleDateString(), isoDate: todayKey() });
-  document.getElementById('learning').value = '';
-  document.getElementById('learningNotes').value = '';
-  save(); render();
-}
-
-function deleteEntry(key, index) {
-  if (!confirm('Delete this entry?')) return;
-  data[key].splice(index, 1);
-  save(); render();
-}
-
-function renderList(id, key, format) {
-  const items = data[key];
-  document.getElementById(id).innerHTML = items.map((x, idx) => ({ x, idx })).reverse().map(({ x, idx }) =>
-    `<div class="entry">
-      <div class="entry-content">${format(x)}<div class="muted">${x.date || ''}</div></div>
-      <button class="del-btn" onclick="deleteEntry('${key}', ${idx})">Delete</button>
-    </div>`
-  ).join('');
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-}
-
-function renderBadges(streak, todayWater, totalLogs) {
-  const golfCount = data.activities.filter(a => a.type === 'Golf').length;
-  const badges = [
-    { icon: '🌱', title: 'First Step', desc: 'Log your very first entry', unlocked: totalLogs >= 1 },
-    { icon: '🔥', title: '3-Day Streak', desc: 'Log habits 3 days in a row', unlocked: streak >= 3 },
-    { icon: '⚡', title: '7-Day Streak', desc: 'Log habits 7 days in a row', unlocked: streak >= 7 },
-    { icon: '💧', title: 'Hydrated', desc: 'Drink 8 glasses in one day', unlocked: todayWater >= 8 },
-    { icon: '⛳', title: 'Golf Focus', desc: 'Log 5 golf sessions', unlocked: golfCount >= 5 },
-    { icon: '📖', title: 'Steady Faith', desc: 'Log 5 faith reflections', unlocked: data.faithEntries.length >= 5 },
-    { icon: '🧠', title: 'Lifelong Learner', desc: 'Log 5 learning notes', unlocked: data.learningEntries.length >= 5 },
-    { icon: '🏆', title: 'JUANO Dedicated', desc: 'Reach 25 total logs', unlocked: totalLogs >= 25 }
-  ];
-  document.getElementById('badgesList').innerHTML = badges.map(b =>
-    `<div class="badge ${b.unlocked ? 'unlocked' : ''}">
-      <div class="badge-title">${b.icon} ${b.title}</div>
-      <div class="badge-desc">${b.unlocked ? 'Unlocked!' : b.desc}</div>
-    </div>`
-  ).join('');
-}
-
-function render() {
-  const t = todayKey();
-  const todayWater = waterLog[t] || 0;
-  const todayProtein = data.meals
-    .filter(m => entryDateKey(m) === t)
-    .reduce((sum, m) => sum + (Number(m.protein) || 0), 0);
-  const streak = calculateStreak();
-  const totalLogs = data.meals.length + data.activities.length + data.faithEntries.length + data.learningEntries.length;
-
-  document.getElementById('streakBadge').textContent = `🔥 ${streak} day streak`;
-  document.getElementById('streakCount').textContent = streak;
-  document.getElementById('todayProtein').textContent = todayProtein + 'g';
-  document.getElementById('nutritionProteinTotal').textContent = todayProtein + 'g';
-  document.getElementById('todayWater').textContent = todayWater;
-  document.getElementById('waterCount').textContent = todayWater;
-  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString();
-  document.getElementById('totalLogs').textContent = totalLogs;
-  document.getElementById('mealCount').textContent = data.meals.length;
-  document.getElementById('activityCount').textContent = data.activities.length;
-  document.getElementById('faithCount').textContent = data.faithEntries.length;
-  document.getElementById('learningCount').textContent = data.learningEntries.length;
-
-  renderList('meals', 'meals', x => `<strong>${escapeHtml(x.name)}</strong> · ${x.protein}g protein`);
-  renderList('activities', 'activities', x => `<strong>${escapeHtml(x.type)}</strong> · ${x.duration} min${x.notes ? ' · ' + escapeHtml(x.notes) : ''}`);
-  renderList('faithEntries', 'faithEntries', x => `${x.bible ? '<strong>' + escapeHtml(x.bible) + '</strong> · ' : ''}${escapeHtml(x.prayer)}`);
-  renderList('learningEntries', 'learningEntries', x => `${x.title ? '<strong>' + escapeHtml(x.title) + '</strong> · ' : ''}${escapeHtml(x.notes)}`);
-
-  renderBadges(streak, todayWater, totalLogs);
-
-  // 7-day report
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 6);
-  const cutoffStr = cutoff.getFullYear() + '-' + String(cutoff.getMonth() + 1).padStart(2, '0') + '-' + String(cutoff.getDate()).padStart(2, '0');
-
-  const wMeals = data.meals.filter(x => entryDateKey(x) >= cutoffStr).length;
-  const wActs = data.activities.filter(x => entryDateKey(x) >= cutoffStr);
-  const wMins = wActs.reduce((sum, a) => sum + (Number(a.duration) || 0), 0);
-  const wFaith = data.faithEntries.filter(x => entryDateKey(x) >= cutoffStr).length;
-  const wLearn = data.learningEntries.filter(x => entryDateKey(x) >= cutoffStr).length;
-
-  document.getElementById('report').textContent =
-    `Last 7 days: ${wMeals} meals logged | ${wActs.length} activities (${wMins} total mins) | ${wFaith} faith reflections | ${wLearn} learning notes | ${todayWater} glasses of water today.`;
-}
-
-function exportData() {
-  const backup = { version: 1, exportedAt: new Date().toISOString(), data, waterLog };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `juano-2027-backup-${todayKey()}.json`;
-  a.click();
-  document.getElementById('syncStatus').textContent = 'Backup downloaded! Send this file to your other device to import it.';
-}
-
-function importData(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (parsed.data) {
-        keys.forEach(k => { if (Array.isArray(parsed.data[k])) data[k] = parsed.data[k]; });
-      }
-      if (parsed.waterLog) waterLog = parsed.waterLog;
-      save(); render();
-      document.getElementById('syncStatus').textContent = 'Backup imported successfully!';
-    } catch {
-      document.getElementById('syncStatus').textContent = 'Could not read that file. Make sure it is a JUANO 2027 .json backup.';
-    }
-    event.target.value = '';
-  };
-  reader.readAsText(file);
-}
-
-render();
-</script>
-</body>
-</html>
+  .action.secondary { background: var(--primary-soft); color: var(--primary); }
+  .action.success { background: var(--success-soft); color: var(--success); }
+  .action.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .stat { font-size: 26px; font-weight: bold; color: var(--primary); }
+  .muted { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+  .stat-box { background: var(--entry-bg); border-radius: 12px; padding: 12px; text-align: center; }
+  .progress-wrap { margin-top: 10px;
