@@ -67,4 +67,811 @@
   .muted { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
   .stat-box { background: var(--entry-bg); border-radius: 12px; padding: 12px; text-align: center; }
-  .progress-wrap { margin-top: 10px;
+  .progress-wrap { margin-top: 10px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+  .progress-bar { height: 9px; background: var(--primary-soft); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s ease; }
+  .subnav { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+  .subnav button { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .subnav button.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
+  .entry { padding: 12px; background: var(--entry-bg); border-radius: 10px; margin: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .entry-content { flex: 1; line-height: 1.45; font-size: 14px; }
+  .entry-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .del-btn { background: transparent; border: 1px solid rgba(201,74,74,0.4); color: var(--danger); border-radius: 8px; padding: 5px 9px; cursor: pointer; font-size: 12px; }
+  .edit-btn { background: transparent; border: 1px solid var(--border); color: var(--primary); border-radius: 8px; padding: 5px 9px; cursor: pointer; font-size: 12px; }
+  .check-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--entry-bg); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+  .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+  .check-item.done span { text-decoration: line-through; color: var(--muted); }
+  .verse-banner { background: var(--primary-soft); border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin-bottom: 12px; }
+  .verse-banner p { margin: 0; font-size: 14px; line-height: 1.5; font-style: italic; }
+  .tag { display: inline-block; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+  .tag.answered { background: var(--success-soft); color: var(--success); }
+  .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+  .badge { border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: var(--bg); opacity: 0.55; }
+  .badge.unlocked { opacity: 1; background: var(--primary-soft); border-color: var(--primary); }
+  .badge-title { font-weight: bold; font-size: 13.5px; }
+  .badge-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .filter-bar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; gap: 8px; flex-wrap: wrap; }
+  .chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 16px; border-bottom: 1px solid var(--border); }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .chart-bar { width: 100%; max-width: 34px; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.3s; }
+  .chart-val { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .chart-label { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .water-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .water-num { font-size: 30px; font-weight: bold; color: var(--primary); min-width: 36px; }
+  .status-msg { font-size: 13px; color: var(--primary); margin-top: 8px; min-height: 18px; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>JUANO 2027</h1>
+    <p>Build better habits. Grow every day.</p>
+  </div>
+  <div class="header-right">
+    <div class="streak-pill" id="streakBadge">🔥 0 day streak</div>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="show('dashboard', this)">Dashboard</button>
+  <button onclick="show('nutrition', this)">Nutrition</button>
+  <button onclick="show('fitness', this)">Fitness & Golf</button>
+  <button onclick="show('faith', this)">Faith</button>
+  <button onclick="show('mind', this)">Mental Growth</button>
+  <button onclick="show('reports', this)">Reports & Sync</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="active">
+    <div class="card">
+      <h2>Today's Progress</h2>
+      <div class="grid">
+        <div class="stat-box"><div class="stat" id="todayProtein">0g</div><div class="muted">Protein today</div></div>
+        <div class="stat-box"><div class="stat" id="todayWater">0</div><div class="muted">Water glasses</div></div>
+        <div class="stat-box"><div class="stat" id="todayActive">0m</div><div class="muted">Active minutes</div></div>
+        <div class="stat-box"><div class="stat" id="todayFaithDone">0/5</div><div class="muted">Faith habits</div></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Protein Goal</span><span id="progProteinTxt">0 / 100g</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progProteinBar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Hydration Goal</span><span id="progWaterTxt">0 / 8 glasses</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progWaterBar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Active Minutes Goal</span><span id="progActiveTxt">0 / 60 min</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progActiveBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>All-Time Overview</h2>
+      <div class="grid">
+        <div class="stat-box"><div class="stat" id="mealCount">0</div><div class="muted">Meals</div></div>
+        <div class="stat-box"><div class="stat" id="activityCount">0</div><div class="muted">Workouts/Golf</div></div>
+        <div class="stat-box"><div class="stat" id="faithCount">0</div><div class="muted">Faith logs</div></div>
+        <div class="stat-box"><div class="stat" id="learningCount">0</div><div class="muted">Learning notes</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Achievements & Badges</h2>
+      <div class="badges" id="badgesList"></div>
+    </div>
+  </section>
+
+  <!-- NUTRITION -->
+  <section id="nutrition">
+    <div class="card">
+      <h2>Hydration (Resets Daily)</h2>
+      <div class="water-controls">
+        <div class="water-num" id="waterCount">0</div>
+        <button class="action" onclick="changeWater(1)">+ Add glass</button>
+        <button class="action secondary" onclick="changeWater(-1)">- Undo</button>
+      </div>
+      <p class="muted">Date: <span id="todayLabel"></span></p>
+    </div>
+
+    <div class="card">
+      <h2>Nutrition Tracker</h2>
+      <p class="muted" style="margin-top:-6px">Protein today: <strong id="nutritionProteinTotal">0g</strong></p>
+      <label>What did you eat?</label>
+      <input id="meal" placeholder="e.g. Eggs, rice and fruit">
+      <label>Estimated protein (grams)</label>
+      <input id="protein" type="number" min="0" placeholder="e.g. 20">
+      <div class="btn-row">
+        <button class="action" id="mealSaveBtn" onclick="addMeal()">Save meal</button>
+        <button class="action secondary small" onclick="quickMeal('Protein Shake', 25)">+ Shake (25g)</button>
+        <button class="action secondary small" onclick="quickMeal('Eggs & Rice', 20)">+ Eggs & Rice (20g)</button>
+      </div>
+      <div class="filter-bar">
+        <strong style="font-size:13px">Logged Meals</strong>
+        <button class="action secondary small" onclick="toggleTodayFilter('meals')" id="filter-meals">Show: All</button>
+      </div>
+      <div id="meals"></div>
+    </div>
+  </section>
+
+  <!-- FITNESS & GOLF -->
+  <section id="fitness">
+    <div class="card">
+      <h2>Fitness & Golf</h2>
+      <label>Activity</label>
+      <select id="activity" onchange="toggleGolfFields()">
+        <option>Golf</option>
+        <option>Gym</option>
+        <option>Basketball</option>
+        <option>Padel</option>
+        <option>Pickleball</option>
+        <option>Running / Walking</option>
+        <option>Other</option>
+      </select>
+      <div id="golfFields" class="two-col">
+        <div>
+          <label>Golf Session Type</label>
+          <select id="golfType">
+            <option value="">-- Optional --</option>
+            <option>18 Holes</option>
+            <option>9 Holes</option>
+            <option>Driving Range</option>
+            <option>Short Game / Putting</option>
+          </select>
+        </div>
+        <div>
+          <label>Score (optional)</label>
+          <input id="golfScore" type="number" min="0" placeholder="e.g. 82">
+        </div>
+      </div>
+      <label>Duration (minutes)</label>
+      <input id="duration" type="number" min="0" placeholder="e.g. 60">
+      <label>Notes</label>
+      <textarea id="activityNotes" placeholder="How did it go? What did you practice?"></textarea>
+      <button class="action" id="actSaveBtn" onclick="addActivity()">Save activity</button>
+      <div class="filter-bar">
+        <strong style="font-size:13px">Logged Activities</strong>
+        <button class="action secondary small" onclick="toggleTodayFilter('activities')" id="filter-activities">Show: All</button>
+      </div>
+      <div id="activities"></div>
+    </div>
+  </section>
+
+  <!-- FAITH (UPGRADED) -->
+  <section id="faith">
+    <div class="card">
+      <h2>Faith Workspace</h2>
+      <div class="verse-banner">
+        <p id="dailyPrompt"></p>
+        <div class="muted" id="dailyPromptRef" style="margin-top:4px;font-weight:600"></div>
+      </div>
+
+      <div class="subnav">
+        <button class="active" onclick="showFaithTab('f-today', this)">Today</button>
+        <button onclick="showFaithTab('f-journal', this)">Journal (SOAP)</button>
+        <button onclick="showFaithTab('f-prayer', this)">Prayer List</button>
+        <button onclick="showFaithTab('f-sermon', this)">Sermon Notes</button>
+        <button onclick="showFaithTab('f-verses', this)">Saved Verses</button>
+      </div>
+
+      <!-- Faith: Today Checklist -->
+      <div id="f-today" class="subpanel active">
+        <h3>Daily Devotional Checklist</h3>
+        <p class="muted" style="margin-bottom:10px">Resets automatically each new day.</p>
+        <div id="faithChecklist"></div>
+      </div>
+
+      <!-- Faith: SOAP Journal -->
+      <div id="f-journal" class="subpanel">
+        <label>S — Scripture (Passage read)</label>
+        <input id="bible" placeholder="e.g. Proverbs 3:5-6">
+        <label>O — Observation (What stood out?)</label>
+        <textarea id="faithObs" placeholder="Key takeaway or lesson from the passage..."></textarea>
+        <label>A — Application (How will I live this today?)</label>
+        <textarea id="faithApp" placeholder="One practical step for today..."></textarea>
+        <label>P — Prayer / Gratitude</label>
+        <textarea id="prayer" placeholder="Write your prayer or gratitude..."></textarea>
+        <button class="action" id="faithSaveBtn" onclick="addFaith()">Save reflection</button>
+        <div id="faithEntries"></div>
+      </div>
+
+      <!-- Faith: Prayer List -->
+      <div id="f-prayer" class="subpanel">
+        <label>Who or what are you praying for?</label>
+        <input id="prayerTitle" placeholder="e.g. Family, discipline, upcoming tournament">
+        <label>Details (optional)</label>
+        <textarea id="prayerDetails" placeholder="Specific prayer request..."></textarea>
+        <button class="action" onclick="addPrayerRequest()">Add to prayer list</button>
+        <div class="filter-bar">
+          <strong style="font-size:13px">Prayer Requests</strong>
+          <button class="action secondary small" onclick="togglePrayerFilter()" id="prayerFilterBtn">Show: All</button>
+        </div>
+        <div id="prayerList"></div>
+      </div>
+
+      <!-- Faith: Sermon Notes -->
+      <div id="f-sermon" class="subpanel">
+        <label>Sermon / Study Title</label>
+        <input id="sermonTitle" placeholder="e.g. Building Strong Foundations">
+        <label>Speaker / Series (optional)</label>
+        <input id="sermonSpeaker" placeholder="e.g. Pastor Mark · Sunday Service">
+        <label>Notes & Key Points</label>
+        <textarea id="sermonNotes" placeholder="Takeaways, verses mentioned, next steps..."></textarea>
+        <button class="action" onclick="addSermon()">Save sermon notes</button>
+        <div id="sermonList"></div>
+      </div>
+
+      <!-- Faith: Saved Verses -->
+      <div id="f-verses" class="subpanel">
+        <label>Verse Reference</label>
+        <input id="verseRef" placeholder="e.g. Philippians 4:13">
+        <label>Category</label>
+        <select id="verseTag">
+          <option>Strength</option>
+          <option>Peace</option>
+          <option>Wisdom</option>
+          <option>Faith</option>
+          <option>Gratitude</option>
+          <option>Discipline</option>
+        </select>
+        <label>Your Summary / Personal Note</label>
+        <textarea id="verseText" placeholder="Write your paraphrase or why this verse matters to you..."></textarea>
+        <button class="action" onclick="addSavedVerse()">Save verse</button>
+        <div id="savedVersesList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENTAL GROWTH -->
+  <section id="mind">
+    <div class="card">
+      <h2>Mental Growth</h2>
+      <label>What did you learn or read?</label>
+      <input id="learning" placeholder="Book, topic or lesson">
+      <label>Your notes</label>
+      <textarea id="learningNotes" placeholder="What did you learn today?"></textarea>
+      <button class="action" id="learnSaveBtn" onclick="addLearning()">Save entry</button>
+      <div class="filter-bar">
+        <strong style="font-size:13px">Learning Journal</strong>
+        <button class="action secondary small" onclick="toggleTodayFilter('learningEntries')" id="filter-learningEntries">Show: All</button>
+      </div>
+      <div id="learningEntries"></div>
+    </div>
+  </section>
+
+  <!-- REPORTS & SYNC -->
+  <section id="reports">
+    <div class="card">
+      <h2>Weekly Progress (Last 7 Days)</h2>
+      <p id="report">Start logging your habits to see your 7-day report.</p>
+      <h3 style="margin-top:14px">7-Day Active Minutes</h3>
+      <div class="chart" id="activeChart"></div>
+      <h3 style="margin-top:18px">7-Day Water Glasses</h3>
+      <div class="chart" id="waterChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>Customize Daily Goals</h2>
+      <div class="two-col">
+        <div>
+          <label>Daily Protein Goal (g)</label>
+          <input id="goalProtein" type="number" min="1">
+        </div>
+        <div>
+          <label>Daily Water Goal (glasses)</label>
+          <input id="goalWater" type="number" min="1">
+        </div>
+        <div>
+          <label>Daily Active Goal (min)</label>
+          <input id="goalActive" type="number" min="1">
+        </div>
+      </div>
+      <button class="action" onclick="saveGoals()">Save Goals</button>
+      <div class="status-msg" id="goalStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>Move Data Between Phone & Laptop</h2>
+      <p class="muted" style="margin-top:-4px">Export a backup file from one device and import it on another.</p>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="action" onclick="exportData()">Export Backup (.json)</button>
+        <button class="action secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+      <div class="status-msg" id="syncStatus"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const keys = ['meals', 'activities', 'faithEntries', 'learningEntries', 'prayerRequests', 'sermonNotes', 'savedVerses'];
+const faithHabits = [
+  { id: 'bible', label: 'Read the Bible' },
+  { id: 'morning_prayer', label: 'Morning prayer' },
+  { id: 'evening_prayer', label: 'Evening prayer' },
+  { id: 'gratitude', label: 'Practiced gratitude' },
+  { id: 'worship', label: 'Worship / devotional / sermon' }
+];
+const dailyPrompts = [
+  { text: 'Start today with steady focus and a grateful heart.', ref: 'Daily Reflection · Proverbs 3:5-6' },
+  { text: 'Small, faithful steps every day build lasting strength.', ref: 'Daily Reflection · Galatians 6:9' },
+  { text: 'Stay calm under pressure and trust the process.', ref: 'Daily Reflection · Philippians 4:6-7' },
+  { text: 'Seek wisdom before speaking and lead with humility.', ref: 'Daily Reflection · James 1:5' },
+  { text: 'Work with excellence and gratitude in everything you do today.', ref: 'Daily Reflection · Colossians 3:23' }
+];
+
+const todayKey = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+const dateKeyOffset = (daysAgo) => {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+
+let data = {};
+keys.forEach(k => data[k] = JSON.parse(localStorage.getItem(k) || '[]'));
+
+let waterLog = JSON.parse(localStorage.getItem('waterLog') || '{}');
+let faithChecklistLog = JSON.parse(localStorage.getItem('faithChecklistLog') || '{}');
+let goals = JSON.parse(localStorage.getItem('goals') || '{"protein":100,"water":8,"active":60}');
+let filters = { meals: false, activities: false, learningEntries: false };
+let prayerFilterMode = 'all'; // all | active | answered
+let editState = { meals: null, activities: null, faithEntries: null, learningEntries: null };
+
+// Dark mode
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark');
+  document.getElementById('themeBtn').textContent = '☀️';
+}
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+}
+
+function save() {
+  keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])));
+  localStorage.setItem('waterLog', JSON.stringify(waterLog));
+  localStorage.setItem('faithChecklistLog', JSON.stringify(faithChecklistLog));
+  localStorage.setItem('goals', JSON.stringify(goals));
+}
+
+function show(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showFaithTab(id, btn) {
+  document.querySelectorAll('#faith .subpanel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#faith .subnav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleGolfFields() {
+  const isGolf = document.getElementById('activity').value === 'Golf';
+  document.getElementById('golfFields').style.display = isGolf ? 'grid' : 'none';
+}
+
+function entryDateKey(entry) {
+  if (entry.isoDate) return entry.isoDate;
+  const parsed = new Date(entry.date);
+  if (!isNaN(parsed)) {
+    return parsed.getFullYear() + '-' + String(parsed.getMonth() + 1).padStart(2, '0') + '-' + String(parsed.getDate()).padStart(2, '0');
+  }
+  return todayKey();
+}
+
+function calculateStreak() {
+  const activeDates = new Set();
+  keys.forEach(k => data[k].forEach(x => activeDates.add(entryDateKey(x))));
+  Object.keys(waterLog).forEach(d => { if (waterLog[d] > 0) activeDates.add(d); });
+  Object.keys(faithChecklistLog).forEach(d => {
+    if (Object.values(faithChecklistLog[d] || {}).some(Boolean)) activeDates.add(d);
+  });
+
+  let streak = 0;
+  let offset = 0;
+  if (!activeDates.has(dateKeyOffset(0))) offset = 1;
+  while (activeDates.has(dateKeyOffset(offset))) {
+    streak++;
+    offset++;
+  }
+  return streak;
+}
+
+// Nutrition
+function quickMeal(name, protein) {
+  data.meals.push({ name, protein, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  save(); render();
+}
+function addMeal() {
+  const name = document.getElementById('meal').value.trim();
+  const protein = Number(document.getElementById('protein').value) || 0;
+  if (!name) return alert('Enter a meal first.');
+  if (editState.meals !== null) {
+    data.meals[editState.meals] = { ...data.meals[editState.meals], name, protein };
+    editState.meals = null;
+    document.getElementById('mealSaveBtn').textContent = 'Save meal';
+  } else {
+    data.meals.push({ name, protein, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  }
+  document.getElementById('meal').value = '';
+  document.getElementById('protein').value = '';
+  save(); render();
+}
+function editMeal(idx) {
+  const m = data.meals[idx];
+  document.getElementById('meal').value = m.name || '';
+  document.getElementById('protein').value = m.protein || 0;
+  editState.meals = idx;
+  document.getElementById('mealSaveBtn').textContent = 'Update meal';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function changeWater(delta) {
+  const t = todayKey();
+  waterLog[t] = Math.max(0, (waterLog[t] || 0) + delta);
+  save(); render();
+}
+
+// Fitness & Golf
+function addActivity() {
+  const type = document.getElementById('activity').value;
+  const duration = Number(document.getElementById('duration').value) || 0;
+  const notes = document.getElementById('activityNotes').value.trim();
+  const golfType = type === 'Golf' ? document.getElementById('golfType').value : '';
+  const golfScore = type === 'Golf' ? document.getElementById('golfScore').value : '';
+  if (editState.activities !== null) {
+    data.activities[editState.activities] = { ...data.activities[editState.activities], type, duration, notes, golfType, golfScore };
+    editState.activities = null;
+    document.getElementById('actSaveBtn').textContent = 'Save activity';
+  } else {
+    data.activities.push({ type, duration, notes, golfType, golfScore, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  }
+  document.getElementById('duration').value = '';
+  document.getElementById('activityNotes').value = '';
+  document.getElementById('golfScore').value = '';
+  save(); render();
+}
+function editActivity(idx) {
+  const a = data.activities[idx];
+  document.getElementById('activity').value = a.type || 'Golf';
+  toggleGolfFields();
+  document.getElementById('duration').value = a.duration || 0;
+  document.getElementById('activityNotes').value = a.notes || '';
+  document.getElementById('golfType').value = a.golfType || '';
+  document.getElementById('golfScore').value = a.golfScore || '';
+  editState.activities = idx;
+  document.getElementById('actSaveBtn').textContent = 'Update activity';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Faith: Checklist
+function toggleFaithHabit(id) {
+  const t = todayKey();
+  if (!faithChecklistLog[t]) faithChecklistLog[t] = {};
+  faithChecklistLog[t][id] = !faithChecklistLog[t][id];
+  save(); render();
+}
+
+// Faith: SOAP Journal
+function addFaith() {
+  const bible = document.getElementById('bible').value.trim();
+  const obs = document.getElementById('faithObs').value.trim();
+  const app = document.getElementById('faithApp').value.trim();
+  const prayer = document.getElementById('prayer').value.trim();
+  if (!bible && !obs && !app && !prayer) return;
+  if (editState.faithEntries !== null) {
+    data.faithEntries[editState.faithEntries] = { ...data.faithEntries[editState.faithEntries], bible, obs, app, prayer };
+    editState.faithEntries = null;
+    document.getElementById('faithSaveBtn').textContent = 'Save reflection';
+  } else {
+    data.faithEntries.push({ bible, obs, app, prayer, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  }
+  ['bible', 'faithObs', 'faithApp', 'prayer'].forEach(id => document.getElementById(id).value = '');
+  save(); render();
+}
+
+// Faith: Prayer List
+function addPrayerRequest() {
+  const title = document.getElementById('prayerTitle').value.trim();
+  const details = document.getElementById('prayerDetails').value.trim();
+  if (!title) return alert('Enter a prayer request.');
+  data.prayerRequests.push({ title, details, answered: false, answeredDate: '', date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  document.getElementById('prayerTitle').value = '';
+  document.getElementById('prayerDetails').value = '';
+  save(); render();
+}
+function toggleAnswered(idx) {
+  const p = data.prayerRequests[idx];
+  p.answered = !p.answered;
+  p.answeredDate = p.answered ? new Date().toLocaleDateString() : '';
+  save(); render();
+}
+function togglePrayerFilter() {
+  const modes = ['all', 'active', 'answered'];
+  prayerFilterMode = modes[(modes.indexOf(prayerFilterMode) + 1) % modes.length];
+  document.getElementById('prayerFilterBtn').textContent = 'Show: ' + prayerFilterMode.charAt(0).toUpperCase() + prayerFilterMode.slice(1);
+  render();
+}
+
+// Faith: Sermons
+function addSermon() {
+  const title = document.getElementById('sermonTitle').value.trim();
+  const speaker = document.getElementById('sermonSpeaker').value.trim();
+  const notes = document.getElementById('sermonNotes').value.trim();
+  if (!title && !notes) return;
+  data.sermonNotes.push({ title, speaker, notes, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  ['sermonTitle', 'sermonSpeaker', 'sermonNotes'].forEach(id => document.getElementById(id).value = '');
+  save(); render();
+}
+
+// Faith: Saved Verses
+function addSavedVerse() {
+  const ref = document.getElementById('verseRef').value.trim();
+  const tag = document.getElementById('verseTag').value;
+  const text = document.getElementById('verseText').value.trim();
+  if (!ref) return alert('Enter a verse reference.');
+  data.savedVerses.push({ ref, tag, text, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  document.getElementById('verseRef').value = '';
+  document.getElementById('verseText').value = '';
+  save(); render();
+}
+
+// Mental Growth
+function addLearning() {
+  const title = document.getElementById('learning').value.trim();
+  const notes = document.getElementById('learningNotes').value.trim();
+  if (!title && !notes) return;
+  if (editState.learningEntries !== null) {
+    data.learningEntries[editState.learningEntries] = { ...data.learningEntries[editState.learningEntries], title, notes };
+    editState.learningEntries = null;
+    document.getElementById('learnSaveBtn').textContent = 'Save entry';
+  } else {
+    data.learningEntries.push({ title, notes, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  }
+  document.getElementById('learning').value = '';
+  document.getElementById('learningNotes').value = '';
+  save(); render();
+}
+
+function deleteEntry(key, idx) {
+  if (!confirm('Delete this entry?')) return;
+  data[key].splice(idx, 1);
+  save(); render();
+}
+
+function toggleTodayFilter(key) {
+  filters[key] = !filters[key];
+  document.getElementById('filter-' + key).textContent = filters[key] ? 'Show: Today' : 'Show: All';
+  render();
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function renderList(id, key, format, editFnName) {
+  const t = todayKey();
+  const items = data[key]
+    .map((x, idx) => ({ x, idx }))
+    .filter(({ x }) => !filters[key] || entryDateKey(x) === t)
+    .reverse();
+
+  document.getElementById(id).innerHTML = items.length ? items.map(({ x, idx }) =>
+    `<div class="entry">
+      <div class="entry-content">${format(x)}<div class="muted">${x.date || ''}</div></div>
+      <div class="entry-actions">
+        ${editFnName ? `<button class="edit-btn" onclick="${editFnName}(${idx})">Edit</button>` : ''}
+        <button class="del-btn" onclick="deleteEntry('${key}', ${idx})">Delete</button>
+      </div>
+    </div>`
+  ).join('') : '<p class="muted" style="margin-top:8px">No entries yet.</p>';
+}
+
+function renderChart(containerId, values, labels) {
+  const maxVal = Math.max(...values, 1);
+  document.getElementById(containerId).innerHTML = values.map((v, i) => {
+    const pct = Math.round((v / maxVal) * 100);
+    return `<div class="chart-col">
+      <div class="chart-val">${v}</div>
+      <div class="chart-bar" style="height:${Math.max(pct, 4)}%"></div>
+      <div class="chart-label">${labels[i]}</div>
+    </div>`;
+  }).join('');
+}
+
+function saveGoals() {
+  goals.protein = Math.max(1, Number(document.getElementById('goalProtein').value) || 100);
+  goals.water = Math.max(1, Number(document.getElementById('goalWater').value) || 8);
+  goals.active = Math.max(1, Number(document.getElementById('goalActive').value) || 60);
+  save(); render();
+  document.getElementById('goalStatus').textContent = 'Daily goals updated!';
+}
+
+function render() {
+  const t = todayKey();
+  const todayWater = waterLog[t] || 0;
+  const todayProtein = data.meals.filter(m => entryDateKey(m) === t).reduce((s, m) => s + (Number(m.protein) || 0), 0);
+  const todayActive = data.activities.filter(a => entryDateKey(a) === t).reduce((s, a) => s + (Number(a.duration) || 0), 0);
+  const todayChecks = faithChecklistLog[t] || {};
+  const todayFaithCount = faithHabits.filter(h => todayChecks[h.id]).length;
+  const streak = calculateStreak();
+  const totalLogs = keys.reduce((s, k) => s + data[k].length, 0);
+
+  // Header & Dashboard
+  document.getElementById('streakBadge').textContent = `🔥 ${streak} day streak`;
+  document.getElementById('todayProtein').textContent = todayProtein + 'g';
+  document.getElementById('nutritionProteinTotal').textContent = todayProtein + 'g';
+  document.getElementById('todayWater').textContent = todayWater;
+  document.getElementById('waterCount').textContent = todayWater;
+  document.getElementById('todayActive').textContent = todayActive + 'm';
+  document.getElementById('todayFaithDone').textContent = `${todayFaithCount}/${faithHabits.length}`;
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString();
+
+  // Progress Bars
+  document.getElementById('progProteinTxt').textContent = `${todayProtein} / ${goals.protein}g`;
+  document.getElementById('progProteinBar').style.width = Math.min(100, Math.round(todayProtein / goals.protein * 100)) + '%';
+  document.getElementById('progWaterTxt').textContent = `${todayWater} / ${goals.water} glasses`;
+  document.getElementById('progWaterBar').style.width = Math.min(100, Math.round(todayWater / goals.water * 100)) + '%';
+  document.getElementById('progActiveTxt').textContent = `${todayActive} / ${goals.active} min`;
+  document.getElementById('progActiveBar').style.width = Math.min(100, Math.round(todayActive / goals.active * 100)) + '%';
+
+  document.getElementById('mealCount').textContent = data.meals.length;
+  document.getElementById('activityCount').textContent = data.activities.length;
+  document.getElementById('faithCount').textContent = data.faithEntries.length + data.prayerRequests.length + data.sermonNotes.length;
+  document.getElementById('learningCount').textContent = data.learningEntries.length;
+
+  // Goal inputs
+  document.getElementById('goalProtein').value = goals.protein;
+  document.getElementById('goalWater').value = goals.water;
+  document.getElementById('goalActive').value = goals.active;
+
+  // Daily prompt in Faith tab
+  const pIdx = new Date().getDate() % dailyPrompts.length;
+  document.getElementById('dailyPrompt').textContent = dailyPrompts[pIdx].text;
+  document.getElementById('dailyPromptRef').textContent = dailyPrompts[pIdx].ref;
+
+  // Faith checklist
+  document.getElementById('faithChecklist').innerHTML = faithHabits.map(h => {
+    const checked = !!todayChecks[h.id];
+    return `<label class="check-item ${checked ? 'done' : ''}">
+      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleFaithHabit('${h.id}')">
+      <span>${h.label}</span>
+    </label>`;
+  }).join('');
+
+  // Lists
+  renderList('meals', 'meals', x => `<strong>${escapeHtml(x.name)}</strong> · ${x.protein}g protein`, 'editMeal');
+  renderList('activities', 'activities', x => {
+    let extra = '';
+    if (x.golfType) extra += ` · ${escapeHtml(x.golfType)}`;
+    if (x.golfScore) extra += ` · Score: ${escapeHtml(x.golfScore)}`;
+    return `<strong>${escapeHtml(x.type)}</strong> · ${x.duration} min${extra}${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`;
+  }, 'editActivity');
+
+  renderList('faithEntries', 'faithEntries', x => {
+    let parts = [];
+    if (x.bible) parts.push(`<strong>S: ${escapeHtml(x.bible)}</strong>`);
+    if (x.obs) parts.push(`<strong>O:</strong> ${escapeHtml(x.obs)}`);
+    if (x.app) parts.push(`<strong>A:</strong> ${escapeHtml(x.app)}`);
+    if (x.prayer) parts.push(`<strong>P:</strong> ${escapeHtml(x.prayer)}`);
+    return parts.join('<br>');
+  });
+
+  // Prayer List
+  const pItems = data.prayerRequests.map((x, idx) => ({ x, idx })).filter(({ x }) => {
+    if (prayerFilterMode === 'active') return !x.answered;
+    if (prayerFilterMode === 'answered') return x.answered;
+    return true;
+  }).reverse();
+  document.getElementById('prayerList').innerHTML = pItems.length ? pItems.map(({ x, idx }) =>
+    `<div class="entry">
+      <div class="entry-content">
+        <strong>${escapeHtml(x.title)}</strong>
+        ${x.answered ? `<span class="tag answered">Answered ${escapeHtml(x.answeredDate)}</span>` : '<span class="tag">Active</span>'}
+        ${x.details ? '<br>' + escapeHtml(x.details) : ''}
+        <div class="muted">Added ${x.date || ''}</div>
+      </div>
+      <div class="entry-actions">
+        <button class="action small ${x.answered ? 'secondary' : 'success'}" onclick="toggleAnswered(${idx})">${x.answered ? 'Reopen' : 'Answered'}</button>
+        <button class="del-btn" onclick="deleteEntry('prayerRequests', ${idx})">Delete</button>
+      </div>
+    </div>`
+  ).join('') : '<p class="muted" style="margin-top:8px">No prayer requests yet.</p>';
+
+  renderList('sermonList', 'sermonNotes', x => `<strong>${escapeHtml(x.title || 'Sermon Note')}</strong>${x.speaker ? ' · ' + escapeHtml(x.speaker) : ''}${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`);
+  renderList('savedVersesList', 'savedVerses', x => `<strong>${escapeHtml(x.ref)}</strong><span class="tag">${escapeHtml(x.tag)}</span>${x.text ? '<br>' + escapeHtml(x.text) : ''}`);
+  renderList('learningEntries', 'learningEntries', x => `<strong>${escapeHtml(x.title)}</strong>${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`);
+
+  // Badges
+  const golfCount = data.activities.filter(a => a.type === 'Golf').length;
+  const answeredCount = data.prayerRequests.filter(p => p.answered).length;
+  const badges = [
+    { icon: '🌱', title: 'First Step', desc: 'Log your first entry', unlocked: totalLogs >= 1 },
+    { icon: '🔥', title: '3-Day Streak', desc: '3 days in a row', unlocked: streak >= 3 },
+    { icon: '⚡', title: '7-Day Streak', desc: '7 days in a row', unlocked: streak >= 7 },
+    { icon: '💧', title: 'Hydrated', desc: 'Hit water goal today', unlocked: todayWater >= goals.water },
+    { icon: '⛳', title: 'Golf Focus', desc: 'Log 5 golf sessions', unlocked: golfCount >= 5 },
+    { icon: '🙏', title: 'Faithful', desc: 'Check off all 5 habits today', unlocked: todayFaithCount === faithHabits.length },
+    { icon: '✨', title: 'Answered', desc: 'Mark 1 answered prayer', unlocked: answeredCount >= 1 },
+    { icon: '🏆', title: 'Dedicated', desc: 'Reach 25 total logs', unlocked: totalLogs >= 25 }
+  ];
+  document.getElementById('badgesList').innerHTML = badges.map(b =>
+    `<div class="badge ${b.unlocked ? 'unlocked' : ''}">
+      <div class="badge-title">${b.icon} ${b.title}</div>
+      <div class="badge-desc">${b.unlocked ? 'Unlocked!' : b.desc}</div>
+    </div>`
+  ).join('');
+
+  // 7-day report & charts
+  const cutoffStr = dateKeyOffset(6);
+  const wMeals = data.meals.filter(x => entryDateKey(x) >= cutoffStr).length;
+  const wActs = data.activities.filter(x => entryDateKey(x) >= cutoffStr);
+  const wMins = wActs.reduce((s, a) => s + (Number(a.duration) || 0), 0);
+  const wFaith = data.faithEntries.filter(x => entryDateKey(x) >= cutoffStr).length;
+  const wLearn = data.learningEntries.filter(x => entryDateKey(x) >= cutoffStr).length;
+  document.getElementById('report').textContent =
+    `Last 7 days: ${wMeals} meals | ${wActs.length} workouts/golf (${wMins} min) | ${wFaith} reflections | ${wLearn} learning notes | ${todayWater} glasses today.`;
+
+  const labels = [];
+  const activeSeries = [];
+  const waterSeries = [];
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  for (let i = 6; i >= 0; i--) {
+    const dk = dateKeyOffset(i);
+    const dObj = new Date(); dObj.setDate(dObj.getDate() - i);
+    labels.push(dayNames[dObj.getDay()]);
+    activeSeries.push(data.activities.filter(a => entryDateKey(a) === dk).reduce((s, a) => s + (Number(a.duration) || 0), 0));
+    waterSeries.push(waterLog[dk] || 0);
+  }
+  renderChart('activeChart', activeSeries, labels);
+  renderChart('waterChart', waterSeries, labels);
+}
+
+function exportData() {
+  const backup = { version: 2, exportedAt: new Date().toISOString(), data, waterLog, faithChecklistLog, goals };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `juano-2027-backup-${todayKey()}.json`;
+  a.click();
+  document.getElementById('syncStatus').textContent = 'Backup downloaded! Send it to your phone to import.';
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.data) keys.forEach(k => { if (Array.isArray(parsed.data[k])) data[k] = parsed.data[k]; });
+      if (parsed.waterLog) waterLog = parsed.waterLog;
+      if (parsed.faithChecklistLog) faithChecklistLog = parsed.faithChecklistLog;
+      if (parsed.goals) goals = parsed.goals;
+      save(); render();
+      document.getElementById('syncStatus').textContent = 'Backup imported successfully!';
+    } catch {
+      document.getElementById('syncStatus').textContent = 'Invalid backup file. Use a JUANO 2027 .json file.';
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+render();
+</script>
+</body>
+</html>
