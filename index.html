@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="JUANO 2027">
 <meta name="theme-color" content="#2778c7">
@@ -424,10 +424,9 @@ let waterLog = JSON.parse(localStorage.getItem('waterLog') || '{}');
 let faithChecklistLog = JSON.parse(localStorage.getItem('faithChecklistLog') || '{}');
 let goals = JSON.parse(localStorage.getItem('goals') || '{"protein":100,"water":8,"active":60}');
 let filters = { meals: false, activities: false, learningEntries: false };
-let prayerFilterMode = 'all'; // all | active | answered
+let prayerFilterMode = 'all';
 let editState = { meals: null, activities: null, faithEntries: null, learningEntries: null };
 
-// Dark mode
 if (localStorage.getItem('theme') === 'dark') {
   document.body.classList.add('dark');
   document.getElementById('themeBtn').textContent = '☀️';
@@ -492,7 +491,6 @@ function calculateStreak() {
   return streak;
 }
 
-// Nutrition
 function quickMeal(name, protein) {
   data.meals.push({ name, protein, date: new Date().toLocaleDateString(), isoDate: todayKey() });
   save(); render();
@@ -526,7 +524,6 @@ function changeWater(delta) {
   save(); render();
 }
 
-// Fitness & Golf
 function addActivity() {
   const type = document.getElementById('activity').value;
   const duration = Number(document.getElementById('duration').value) || 0;
@@ -558,7 +555,6 @@ function editActivity(idx) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// Faith: Checklist
 function toggleFaithHabit(id) {
   const t = todayKey();
   if (!faithChecklistLog[t]) faithChecklistLog[t] = {};
@@ -566,7 +562,6 @@ function toggleFaithHabit(id) {
   save(); render();
 }
 
-// Faith: SOAP Journal
 function addFaith() {
   const bible = document.getElementById('bible').value.trim();
   const obs = document.getElementById('faithObs').value.trim();
@@ -584,7 +579,6 @@ function addFaith() {
   save(); render();
 }
 
-// Faith: Prayer List
 function addPrayerRequest() {
   const title = document.getElementById('prayerTitle').value.trim();
   const details = document.getElementById('prayerDetails').value.trim();
@@ -607,7 +601,6 @@ function togglePrayerFilter() {
   render();
 }
 
-// Faith: Sermons
 function addSermon() {
   const title = document.getElementById('sermonTitle').value.trim();
   const speaker = document.getElementById('sermonSpeaker').value.trim();
@@ -618,7 +611,6 @@ function addSermon() {
   save(); render();
 }
 
-// Faith: Saved Verses
 function addSavedVerse() {
   const ref = document.getElementById('verseRef').value.trim();
   const tag = document.getElementById('verseTag').value;
@@ -630,7 +622,6 @@ function addSavedVerse() {
   save(); render();
 }
 
-// Mental Growth
 function addLearning() {
   const title = document.getElementById('learning').value.trim();
   const notes = document.getElementById('learningNotes').value.trim();
@@ -711,7 +702,6 @@ function render() {
   const streak = calculateStreak();
   const totalLogs = keys.reduce((s, k) => s + data[k].length, 0);
 
-  // Header & Dashboard
   document.getElementById('streakBadge').textContent = `🔥 ${streak} day streak`;
   document.getElementById('todayProtein').textContent = todayProtein + 'g';
   document.getElementById('nutritionProteinTotal').textContent = todayProtein + 'g';
@@ -721,7 +711,6 @@ function render() {
   document.getElementById('todayFaithDone').textContent = `${todayFaithCount}/${faithHabits.length}`;
   document.getElementById('todayLabel').textContent = new Date().toLocaleDateString();
 
-  // Progress Bars
   document.getElementById('progProteinTxt').textContent = `${todayProtein} / ${goals.protein}g`;
   document.getElementById('progProteinBar').style.width = Math.min(100, Math.round(todayProtein / goals.protein * 100)) + '%';
   document.getElementById('progWaterTxt').textContent = `${todayWater} / ${goals.water} glasses`;
@@ -734,17 +723,14 @@ function render() {
   document.getElementById('faithCount').textContent = data.faithEntries.length + data.prayerRequests.length + data.sermonNotes.length;
   document.getElementById('learningCount').textContent = data.learningEntries.length;
 
-  // Goal inputs
   document.getElementById('goalProtein').value = goals.protein;
   document.getElementById('goalWater').value = goals.water;
   document.getElementById('goalActive').value = goals.active;
 
-  // Daily prompt in Faith tab
   const pIdx = new Date().getDate() % dailyPrompts.length;
   document.getElementById('dailyPrompt').textContent = dailyPrompts[pIdx].text;
   document.getElementById('dailyPromptRef').textContent = dailyPrompts[pIdx].ref;
 
-  // Faith checklist
   document.getElementById('faithChecklist').innerHTML = faithHabits.map(h => {
     const checked = !!todayChecks[h.id];
     return `<label class="check-item ${checked ? 'done' : ''}">
@@ -753,7 +739,6 @@ function render() {
     </label>`;
   }).join('');
 
-  // Lists
   renderList('meals', 'meals', x => `<strong>${escapeHtml(x.name)}</strong> · ${x.protein}g protein`, 'editMeal');
   renderList('activities', 'activities', x => {
     let extra = '';
@@ -771,7 +756,6 @@ function render() {
     return parts.join('<br>');
   });
 
-  // Prayer List
   const pItems = data.prayerRequests.map((x, idx) => ({ x, idx })).filter(({ x }) => {
     if (prayerFilterMode === 'active') return !x.answered;
     if (prayerFilterMode === 'answered') return x.answered;
@@ -796,7 +780,6 @@ function render() {
   renderList('savedVersesList', 'savedVerses', x => `<strong>${escapeHtml(x.ref)}</strong><span class="tag">${escapeHtml(x.tag)}</span>${x.text ? '<br>' + escapeHtml(x.text) : ''}`);
   renderList('learningEntries', 'learningEntries', x => `<strong>${escapeHtml(x.title)}</strong>${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`);
 
-  // Badges
   const golfCount = data.activities.filter(a => a.type === 'Golf').length;
   const answeredCount = data.prayerRequests.filter(p => p.answered).length;
   const badges = [
@@ -816,7 +799,6 @@ function render() {
     </div>`
   ).join('');
 
-  // 7-day report & charts
   const cutoffStr = dateKeyOffset(6);
   const wMeals = data.meals.filter(x => entryDateKey(x) >= cutoffStr).length;
   const wActs = data.activities.filter(x => entryDateKey(x) >= cutoffStr);
