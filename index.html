@@ -27,8 +27,6 @@
     --card: #182334;
     --text: #e8f0fb;
     --muted: #93a7c0;
-    --primary: #4b9be8;
-    --primary-soft: #1f334d;
     --border: #26364d;
     --entry-bg: #121c2a;
     --success: #46b575;
@@ -55,6 +53,7 @@
   h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
   label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-top: 8px; }
   input, textarea, select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; margin: 5px 0 10px; font: inherit; background: var(--bg); color: var(--text); }
+  input[type="color"] { padding: 4px; height: 42px; cursor: pointer; }
   input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
   textarea { min-height: 75px; resize: vertical; }
   .action { background: var(--primary); color: white; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 600; font-size: 14px; }
@@ -102,7 +101,12 @@
   .water-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .water-num { font-size: 30px; font-weight: bold; color: var(--primary); min-width: 36px; }
   .status-msg { font-size: 13px; color: var(--primary); margin-top: 8px; min-height: 18px; }
-  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .swatch { border: 2px solid var(--border); border-radius: 12px; padding: 8px 12px; cursor: pointer; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; background: var(--card); color: var(--text); }
+  .swatch-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+  #themeModal { display: none; margin-bottom: 16px; }
+  #themeModal.open { display: block; animation: fadeIn 0.2s ease; }
 </style>
 </head>
 <body>
@@ -114,6 +118,7 @@
   </div>
   <div class="header-right">
     <div class="streak-pill" id="streakBadge">🔥 0 day streak</div>
+    <button class="icon-btn" onclick="toggleThemePanel()" title="Customize colors">🎨</button>
     <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
   </div>
 </header>
@@ -121,13 +126,45 @@
 <nav>
   <button class="active" onclick="show('dashboard', this)">Dashboard</button>
   <button onclick="show('nutrition', this)">Nutrition</button>
-  <button onclick="show('fitness', this)">Fitness & Golf</button>
+  <button onclick="show('fitness', this)">Golf & Sports</button>
   <button onclick="show('faith', this)">Faith</button>
   <button onclick="show('mind', this)">Mental Growth</button>
   <button onclick="show('reports', this)">Reports & Sync</button>
 </nav>
 
 <main>
+  <!-- COLOR MIXER PANEL -->
+  <div id="themeModal" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">Customize App Colors</h2>
+      <button class="action secondary small" onclick="toggleThemePanel()">Close</button>
+    </div>
+    <p class="muted" style="margin-top:0">Pick a preset mix or design your own colors.</p>
+    <div class="swatch-row">
+      <button class="swatch" onclick="applyPreset('#2778c7','#f3f8ff','#eaf3ff')"><span class="swatch-dot" style="background:#2778c7"></span>Ocean Blue</button>
+      <button class="swatch" onclick="applyPreset('#1f7a4c','#f2faf5','#e1f4e9')"><span class="swatch-dot" style="background:#1f7a4c"></span>Fairway Green</button>
+      <button class="swatch" onclick="applyPreset('#1e3a5f','#f4f6f9','#e4eaf2')"><span class="swatch-dot" style="background:#1e3a5f"></span>Royal Navy</button>
+      <button class="swatch" onclick="applyPreset('#c25934','#fdf6f2','#fbeae2')"><span class="swatch-dot" style="background:#c25934"></span>Sunset Coral</button>
+      <button class="swatch" onclick="applyPreset('#6d44b8','#f7f4fc','#ece5f8')"><span class="swatch-dot" style="background:#6d44b8"></span>Violet Mix</button>
+      <button class="swatch" onclick="applyPreset('#0f766e','#f0fdfa','#ccfbf1')"><span class="swatch-dot" style="background:#0f766e"></span>Teal Mint</button>
+    </div>
+    <div class="two-col">
+      <div>
+        <label>Primary / Button Color</label>
+        <input type="color" id="pickPrimary" value="#2778c7" oninput="applyCustomColors()">
+      </div>
+      <div>
+        <label>Background Tint</label>
+        <input type="color" id="pickBg" value="#f3f8ff" oninput="applyCustomColors()">
+      </div>
+      <div>
+        <label>Soft Accent / Pill Color</label>
+        <input type="color" id="pickSoft" value="#eaf3ff" oninput="applyCustomColors()">
+      </div>
+    </div>
+    <button class="action secondary small" onclick="applyPreset('#2778c7','#f3f8ff','#eaf3ff')">Reset Default Blue</button>
+  </div>
+
   <!-- DASHBOARD -->
   <section id="dashboard" class="active">
     <div class="card">
@@ -151,15 +188,19 @@
         <div class="progress-label"><span>Active Minutes Goal</span><span id="progActiveTxt">0 / 60 min</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progActiveBar" style="width:0%"></div></div>
       </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Weight Goal (110 → 120)</span><span id="progWeightTxt">110 / 120</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progWeightBar" style="width:0%"></div></div>
+      </div>
     </div>
 
     <div class="card">
-      <h2>All-Time Overview</h2>
+      <h2>Golf Goal Snapshot</h2>
       <div class="grid">
-        <div class="stat-box"><div class="stat" id="mealCount">0</div><div class="muted">Meals</div></div>
-        <div class="stat-box"><div class="stat" id="activityCount">0</div><div class="muted">Workouts/Golf</div></div>
-        <div class="stat-box"><div class="stat" id="faithCount">0</div><div class="muted">Faith logs</div></div>
-        <div class="stat-box"><div class="stat" id="learningCount">0</div><div class="muted">Learning notes</div></div>
+        <div class="stat-box"><div class="stat" id="dashHcp">14</div><div class="muted">Handicap (Goal: &lt;10)</div></div>
+        <div class="stat-box"><div class="stat" id="dashBestWhite">--</div><div class="muted">Best White Tees</div></div>
+        <div class="stat-box"><div class="stat" id="dashBestBlue">--</div><div class="muted">Best Blue Tees</div></div>
+        <div class="stat-box"><div class="stat" id="dashBreak80">Goal</div><div class="muted">Break 80</div></div>
       </div>
     </div>
 
@@ -172,6 +213,40 @@
   <!-- NUTRITION -->
   <section id="nutrition">
     <div class="card">
+      <h2>Weight Goal Tracker</h2>
+      <div class="two-col">
+        <div>
+          <label>Current Weight</label>
+          <input id="weightInput" type="number" step="0.1" placeholder="110">
+        </div>
+        <div>
+          <label>Goal Weight</label>
+          <input id="weightGoalInput" type="number" step="0.1" placeholder="120">
+        </div>
+      </div>
+      <button class="action" onclick="saveWeight()">Update Weight</button>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progress to Goal</span><span id="nutWeightTxt">110 / 120</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="nutWeightBar" style="width:0%"></div></div>
+      </div>
+      <div class="status-msg" id="weightStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>Daily Protein Quick-Input</h2>
+      <p class="muted" style="margin-top:-6px">Total protein logged today: <strong id="nutritionProteinTotal">0g</strong></p>
+      <div class="two-col">
+        <div>
+          <label>Add protein grams directly for today</label>
+          <input id="quickProteinVal" type="number" min="0" placeholder="e.g. 30">
+        </div>
+        <div style="display:flex;align-items:flex-end;margin-bottom:10px">
+          <button class="action" style="width:100%" onclick="addQuickProtein()">+ Add Protein Grams</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>Hydration (Resets Daily)</h2>
       <div class="water-controls">
         <div class="water-num" id="waterCount">0</div>
@@ -182,8 +257,7 @@
     </div>
 
     <div class="card">
-      <h2>Nutrition Tracker</h2>
-      <p class="muted" style="margin-top:-6px">Protein today: <strong id="nutritionProteinTotal">0g</strong></p>
+      <h2>Meal Log</h2>
       <label>What did you eat?</label>
       <input id="meal" placeholder="e.g. Eggs, rice and fruit">
       <label>Estimated protein (grams)</label>
@@ -201,50 +275,154 @@
     </div>
   </section>
 
-  <!-- FITNESS & GOLF -->
+  <!-- GOLF & SPORTS -->
   <section id="fitness">
     <div class="card">
-      <h2>Fitness & Golf</h2>
-      <label>Activity</label>
-      <select id="activity" onchange="toggleGolfFields()">
-        <option>Golf</option>
-        <option>Gym</option>
-        <option>Basketball</option>
-        <option>Padel</option>
-        <option>Pickleball</option>
-        <option>Running / Walking</option>
-        <option>Other</option>
-      </select>
-      <div id="golfFields" class="two-col">
-        <div>
-          <label>Golf Session Type</label>
-          <select id="golfType">
-            <option value="">-- Optional --</option>
-            <option>18 Holes</option>
-            <option>9 Holes</option>
-            <option>Driving Range</option>
-            <option>Short Game / Putting</option>
-          </select>
-        </div>
-        <div>
-          <label>Score (optional)</label>
-          <input id="golfScore" type="number" min="0" placeholder="e.g. 82">
-        </div>
+      <h2>Golf & Sports Hub</h2>
+      <div class="subnav">
+        <button class="active" onclick="showSportTab('sp-golf', this)">⛳ Golf</button>
+        <button onclick="showSportTab('sp-padel', this)">🎾 Padel</button>
+        <button onclick="showSportTab('sp-pickle', this)">🏓 Pickleball</button>
+        <button onclick="showSportTab('sp-other', this)">🏋️ Gym / All</button>
       </div>
-      <label>Duration (minutes)</label>
-      <input id="duration" type="number" min="0" placeholder="e.g. 60">
-      <label>Notes</label>
-      <textarea id="activityNotes" placeholder="How did it go? What did you practice?"></textarea>
-      <button class="action" id="actSaveBtn" onclick="addActivity()">Save activity</button>
-      <div class="filter-bar">
-        <strong style="font-size:13px">Logged Activities</strong>
-        <button class="action secondary small" onclick="toggleTodayFilter('activities')" id="filter-activities">Show: All</button>
+
+      <!-- GOLF SUB-TAB -->
+      <div id="sp-golf" class="subpanel active">
+        <div class="grid" style="margin-bottom:12px">
+          <div class="stat-box"><div class="stat" id="golfHcpStat">14</div><div class="muted">Current Handicap</div></div>
+          <div class="stat-box"><div class="stat" id="golfGoalHcpStat">9</div><div class="muted">Single-Digit Goal</div></div>
+          <div class="stat-box"><div class="stat" id="golfBestWhiteStat">--</div><div class="muted">Best White Tees</div></div>
+          <div class="stat-box"><div class="stat" id="golfBestBlueStat">--</div><div class="muted">Best Blue Tees</div></div>
+        </div>
+        <div class="two-col" style="margin-bottom:10px">
+          <div>
+            <label>Update Current Handicap</label>
+            <input id="hcpInput" type="number" step="0.1" value="14">
+          </div>
+          <div style="display:flex;align-items:flex-end;margin-bottom:10px">
+            <button class="action secondary" style="width:100%" onclick="saveHandicap()">Save Handicap</button>
+          </div>
+        </div>
+        <div class="verse-banner">
+          <p id="break80Banner"><strong>Goal: Break 80</strong> from the Blue & White tees, and drop from <strong>14 handicap</strong> to single digits (9 or lower).</p>
+        </div>
+
+        <h3 style="margin-top:14px">Log a Golf Round / Session</h3>
+        <div class="two-col">
+          <div>
+            <label>Tee Box</label>
+            <select id="golfTee">
+              <option value="Whites">White Tees</option>
+              <option value="Blues">Blue Tees</option>
+              <option value="Reds/Gold">Reds / Gold</option>
+              <option value="Range">Driving Range / Practice</option>
+            </select>
+          </div>
+          <div>
+            <label>Session Type</label>
+            <select id="golfType">
+              <option>18 Holes</option>
+              <option>9 Holes</option>
+              <option>Driving Range</option>
+              <option>Short Game / Putting</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label>Score</label>
+            <input id="golfScore" type="number" min="0" placeholder="e.g. 84">
+          </div>
+          <div>
+            <label>Duration (minutes)</label>
+            <input id="golfDuration" type="number" min="0" placeholder="e.g. 240">
+          </div>
+        </div>
+        <label>Round Notes</label>
+        <textarea id="golfNotes" placeholder="Fairways, putting, what to work on next..."></textarea>
+        <button class="action" onclick="addSportActivity('Golf')">Save Golf Round</button>
+        <div id="golfList"></div>
       </div>
-      <div id="activities"></div>
+
+      <!-- PADEL SUB-TAB -->
+      <div id="sp-padel" class="subpanel">
+        <h3>Log a Padel Session</h3>
+        <div class="two-col">
+          <div>
+            <label>Match Result / Type</label>
+            <select id="padelType">
+              <option>Match - Win</option>
+              <option>Match - Loss</option>
+              <option>Casual / Rally</option>
+              <option>Training / Drills</option>
+            </select>
+          </div>
+          <div>
+            <label>Duration (minutes)</label>
+            <input id="padelDuration" type="number" min="0" placeholder="e.g. 90">
+          </div>
+        </div>
+        <label>Notes / Score</label>
+        <textarea id="padelNotes" placeholder="e.g. Won 6-4, 6-3. Good net play today."></textarea>
+        <button class="action" onclick="addSportActivity('Padel')">Save Padel Session</button>
+        <div id="padelList"></div>
+      </div>
+
+      <!-- PICKLEBALL SUB-TAB -->
+      <div id="sp-pickle" class="subpanel">
+        <h3>Log a Pickleball Session</h3>
+        <div class="two-col">
+          <div>
+            <label>Match Result / Type</label>
+            <select id="pickleType">
+              <option>Match - Win</option>
+              <option>Match - Loss</option>
+              <option>Open Play</option>
+              <option>Drilling / Dinks</option>
+            </select>
+          </div>
+          <div>
+            <label>Duration (minutes)</label>
+            <input id="pickleDuration" type="number" min="0" placeholder="e.g. 60">
+          </div>
+        </div>
+        <label>Notes / Score</label>
+        <textarea id="pickleNotes" placeholder="e.g. Good third-shot drops, worked on serving."></textarea>
+        <button class="action" onclick="addSportActivity('Pickleball')">Save Pickleball Session</button>
+        <div id="pickleList"></div>
+      </div>
+
+      <!-- OTHER / ALL SUB-TAB -->
+      <div id="sp-other" class="subpanel">
+        <h3>Log Gym / Basketball / Other</h3>
+        <div class="two-col">
+          <div>
+            <label>Activity</label>
+            <select id="otherType">
+              <option>Gym</option>
+              <option>Basketball</option>
+              <option>Running / Walking</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Duration (minutes)</label>
+            <input id="otherDuration" type="number" min="0" placeholder="e.g. 60">
+          </div>
+        </div>
+        <label>Notes</label>
+        <textarea id="otherNotes" placeholder="How did it go? What did you train?"></textarea>
+        <button class="action" onclick="addSportActivity('Other')">Save Activity</button>
+        <div class="filter-bar">
+          <strong style="font-size:13px">All Logged Sports & Workouts</strong>
+          <button class="action secondary small" onclick="toggleTodayFilter('activities')" id="filter-activities">Show: All</button>
+        </div>
+        <div id="activities"></div>
+      </div>
     </div>
   </section>
 
-  <!-- FAITH (UPGRADED) -->
+  <!-- FAITH -->
   <section id="faith">
     <div class="card">
       <h2>Faith Workspace</h2>
@@ -261,14 +439,12 @@
         <button onclick="showFaithTab('f-verses', this)">Saved Verses</button>
       </div>
 
-      <!-- Faith: Today Checklist -->
       <div id="f-today" class="subpanel active">
         <h3>Daily Devotional Checklist</h3>
         <p class="muted" style="margin-bottom:10px">Resets automatically each new day.</p>
         <div id="faithChecklist"></div>
       </div>
 
-      <!-- Faith: SOAP Journal -->
       <div id="f-journal" class="subpanel">
         <label>S — Scripture (Passage read)</label>
         <input id="bible" placeholder="e.g. Proverbs 3:5-6">
@@ -282,7 +458,6 @@
         <div id="faithEntries"></div>
       </div>
 
-      <!-- Faith: Prayer List -->
       <div id="f-prayer" class="subpanel">
         <label>Who or what are you praying for?</label>
         <input id="prayerTitle" placeholder="e.g. Family, discipline, upcoming tournament">
@@ -296,7 +471,6 @@
         <div id="prayerList"></div>
       </div>
 
-      <!-- Faith: Sermon Notes -->
       <div id="f-sermon" class="subpanel">
         <label>Sermon / Study Title</label>
         <input id="sermonTitle" placeholder="e.g. Building Strong Foundations">
@@ -308,7 +482,6 @@
         <div id="sermonList"></div>
       </div>
 
-      <!-- Faith: Saved Verses -->
       <div id="f-verses" class="subpanel">
         <label>Verse Reference</label>
         <input id="verseRef" placeholder="e.g. Philippians 4:13">
@@ -422,20 +595,61 @@ keys.forEach(k => data[k] = JSON.parse(localStorage.getItem(k) || '[]'));
 
 let waterLog = JSON.parse(localStorage.getItem('waterLog') || '{}');
 let faithChecklistLog = JSON.parse(localStorage.getItem('faithChecklistLog') || '{}');
-let goals = JSON.parse(localStorage.getItem('goals') || '{"protein":100,"water":8,"active":60}');
+let goals = JSON.parse(localStorage.getItem('goals') || '{"protein":100,"water":8,"active":60,"weightStart":110,"weightCurrent":110,"weightGoal":120}');
+if (goals.weightCurrent === undefined) { goals.weightStart = 110; goals.weightCurrent = 110; goals.weightGoal = 120; }
+
+let golfStats = JSON.parse(localStorage.getItem('golfStats') || '{"handicap":14,"goalHandicap":9}');
+let customColors = JSON.parse(localStorage.getItem('customColors') || '{"primary":"#2778c7","bg":"#f3f8ff","soft":"#eaf3ff"}');
 let filters = { meals: false, activities: false, learningEntries: false };
 let prayerFilterMode = 'all';
-let editState = { meals: null, activities: null, faithEntries: null, learningEntries: null };
+let editState = { meals: null, faithEntries: null, learningEntries: null };
+
+function applyColorsToCSS() {
+  const root = document.documentElement;
+  root.style.setProperty('--primary', customColors.primary);
+  if (!document.body.classList.contains('dark')) {
+    root.style.setProperty('--bg', customColors.bg);
+    root.style.setProperty('--primary-soft', customColors.soft);
+  }
+  document.getElementById('pickPrimary').value = customColors.primary;
+  document.getElementById('pickBg').value = customColors.bg;
+  document.getElementById('pickSoft').value = customColors.soft;
+}
+function applyPreset(primary, bg, soft) {
+  customColors = { primary, bg, soft };
+  localStorage.setItem('customColors', JSON.stringify(customColors));
+  applyColorsToCSS();
+}
+function applyCustomColors() {
+  customColors = {
+    primary: document.getElementById('pickPrimary').value,
+    bg: document.getElementById('pickBg').value,
+    soft: document.getElementById('pickSoft').value
+  };
+  localStorage.setItem('customColors', JSON.stringify(customColors));
+  applyColorsToCSS();
+}
+function toggleThemePanel() {
+  document.getElementById('themeModal').classList.toggle('open');
+}
 
 if (localStorage.getItem('theme') === 'dark') {
   document.body.classList.add('dark');
   document.getElementById('themeBtn').textContent = '☀️';
 }
+applyColorsToCSS();
+
 function toggleTheme() {
   document.body.classList.toggle('dark');
   const isDark = document.body.classList.contains('dark');
   localStorage.setItem('theme', isDark ? 'dark' : 'light');
   document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+  if (isDark) {
+    document.documentElement.style.removeProperty('--bg');
+    document.documentElement.style.removeProperty('--primary-soft');
+  } else {
+    applyColorsToCSS();
+  }
 }
 
 function save() {
@@ -443,6 +657,7 @@ function save() {
   localStorage.setItem('waterLog', JSON.stringify(waterLog));
   localStorage.setItem('faithChecklistLog', JSON.stringify(faithChecklistLog));
   localStorage.setItem('goals', JSON.stringify(goals));
+  localStorage.setItem('golfStats', JSON.stringify(golfStats));
 }
 
 function show(id, btn) {
@@ -451,17 +666,17 @@ function show(id, btn) {
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
-
+function showSportTab(id, btn) {
+  document.querySelectorAll('#fitness .subpanel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#fitness .subnav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
 function showFaithTab(id, btn) {
   document.querySelectorAll('#faith .subpanel').forEach(p => p.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('#faith .subnav button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-}
-
-function toggleGolfFields() {
-  const isGolf = document.getElementById('activity').value === 'Golf';
-  document.getElementById('golfFields').style.display = isGolf ? 'grid' : 'none';
 }
 
 function entryDateKey(entry) {
@@ -480,17 +695,28 @@ function calculateStreak() {
   Object.keys(faithChecklistLog).forEach(d => {
     if (Object.values(faithChecklistLog[d] || {}).some(Boolean)) activeDates.add(d);
   });
-
-  let streak = 0;
-  let offset = 0;
+  let streak = 0, offset = 0;
   if (!activeDates.has(dateKeyOffset(0))) offset = 1;
-  while (activeDates.has(dateKeyOffset(offset))) {
-    streak++;
-    offset++;
-  }
+  while (activeDates.has(dateKeyOffset(offset))) { streak++; offset++; }
   return streak;
 }
 
+// Nutrition & Weight
+function saveWeight() {
+  const cw = Number(document.getElementById('weightInput').value);
+  const gw = Number(document.getElementById('weightGoalInput').value);
+  if (cw > 0) goals.weightCurrent = cw;
+  if (gw > 0) goals.weightGoal = gw;
+  save(); render();
+  document.getElementById('weightStatus').textContent = 'Weight updated!';
+}
+function addQuickProtein() {
+  const p = Number(document.getElementById('quickProteinVal').value) || 0;
+  if (p <= 0) return alert('Enter protein grams first.');
+  data.meals.push({ name: 'Daily Protein Entry', protein: p, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+  document.getElementById('quickProteinVal').value = '';
+  save(); render();
+}
 function quickMeal(name, protein) {
   data.meals.push({ name, protein, date: new Date().toLocaleDateString(), isoDate: todayKey() });
   save(); render();
@@ -524,61 +750,65 @@ function changeWater(delta) {
   save(); render();
 }
 
-function addActivity() {
-  const type = document.getElementById('activity').value;
-  const duration = Number(document.getElementById('duration').value) || 0;
-  const notes = document.getElementById('activityNotes').value.trim();
-  const golfType = type === 'Golf' ? document.getElementById('golfType').value : '';
-  const golfScore = type === 'Golf' ? document.getElementById('golfScore').value : '';
-  if (editState.activities !== null) {
-    data.activities[editState.activities] = { ...data.activities[editState.activities], type, duration, notes, golfType, golfScore };
-    editState.activities = null;
-    document.getElementById('actSaveBtn').textContent = 'Save activity';
-  } else {
-    data.activities.push({ type, duration, notes, golfType, golfScore, date: new Date().toLocaleDateString(), isoDate: todayKey() });
+// Golf & Sports
+function saveHandicap() {
+  const val = Number(document.getElementById('hcpInput').value);
+  if (!isNaN(val)) {
+    golfStats.handicap = val;
+    save(); render();
   }
-  document.getElementById('duration').value = '';
-  document.getElementById('activityNotes').value = '';
-  document.getElementById('golfScore').value = '';
+}
+function addSportActivity(sport) {
+  let type = sport, duration = 0, notes = '', golfType = '', golfTee = '', golfScore = '', matchType = '';
+  if (sport === 'Golf') {
+    golfTee = document.getElementById('golfTee').value;
+    golfType = document.getElementById('golfType').value;
+    golfScore = document.getElementById('golfScore').value;
+    duration = Number(document.getElementById('golfDuration').value) || 0;
+    notes = document.getElementById('golfNotes').value.trim();
+    document.getElementById('golfScore').value = '';
+    document.getElementById('golfDuration').value = '';
+    document.getElementById('golfNotes').value = '';
+  } else if (sport === 'Padel') {
+    matchType = document.getElementById('padelType').value;
+    duration = Number(document.getElementById('padelDuration').value) || 0;
+    notes = document.getElementById('padelNotes').value.trim();
+    document.getElementById('padelDuration').value = '';
+    document.getElementById('padelNotes').value = '';
+  } else if (sport === 'Pickleball') {
+    matchType = document.getElementById('pickleType').value;
+    duration = Number(document.getElementById('pickleDuration').value) || 0;
+    notes = document.getElementById('pickleNotes').value.trim();
+    document.getElementById('pickleDuration').value = '';
+    document.getElementById('pickleNotes').value = '';
+  } else {
+    type = document.getElementById('otherType').value;
+    duration = Number(document.getElementById('otherDuration').value) || 0;
+    notes = document.getElementById('otherNotes').value.trim();
+    document.getElementById('otherDuration').value = '';
+    document.getElementById('otherNotes').value = '';
+  }
+  data.activities.push({ type, duration, notes, golfType, golfTee, golfScore, matchType, date: new Date().toLocaleDateString(), isoDate: todayKey() });
   save(); render();
 }
-function editActivity(idx) {
-  const a = data.activities[idx];
-  document.getElementById('activity').value = a.type || 'Golf';
-  toggleGolfFields();
-  document.getElementById('duration').value = a.duration || 0;
-  document.getElementById('activityNotes').value = a.notes || '';
-  document.getElementById('golfType').value = a.golfType || '';
-  document.getElementById('golfScore').value = a.golfScore || '';
-  editState.activities = idx;
-  document.getElementById('actSaveBtn').textContent = 'Update activity';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
 
+// Faith
 function toggleFaithHabit(id) {
   const t = todayKey();
   if (!faithChecklistLog[t]) faithChecklistLog[t] = {};
   faithChecklistLog[t][id] = !faithChecklistLog[t][id];
   save(); render();
 }
-
 function addFaith() {
   const bible = document.getElementById('bible').value.trim();
   const obs = document.getElementById('faithObs').value.trim();
   const app = document.getElementById('faithApp').value.trim();
   const prayer = document.getElementById('prayer').value.trim();
   if (!bible && !obs && !app && !prayer) return;
-  if (editState.faithEntries !== null) {
-    data.faithEntries[editState.faithEntries] = { ...data.faithEntries[editState.faithEntries], bible, obs, app, prayer };
-    editState.faithEntries = null;
-    document.getElementById('faithSaveBtn').textContent = 'Save reflection';
-  } else {
-    data.faithEntries.push({ bible, obs, app, prayer, date: new Date().toLocaleDateString(), isoDate: todayKey() });
-  }
+  data.faithEntries.push({ bible, obs, app, prayer, date: new Date().toLocaleDateString(), isoDate: todayKey() });
   ['bible', 'faithObs', 'faithApp', 'prayer'].forEach(id => document.getElementById(id).value = '');
   save(); render();
 }
-
 function addPrayerRequest() {
   const title = document.getElementById('prayerTitle').value.trim();
   const details = document.getElementById('prayerDetails').value.trim();
@@ -600,7 +830,6 @@ function togglePrayerFilter() {
   document.getElementById('prayerFilterBtn').textContent = 'Show: ' + prayerFilterMode.charAt(0).toUpperCase() + prayerFilterMode.slice(1);
   render();
 }
-
 function addSermon() {
   const title = document.getElementById('sermonTitle').value.trim();
   const speaker = document.getElementById('sermonSpeaker').value.trim();
@@ -610,7 +839,6 @@ function addSermon() {
   ['sermonTitle', 'sermonSpeaker', 'sermonNotes'].forEach(id => document.getElementById(id).value = '');
   save(); render();
 }
-
 function addSavedVerse() {
   const ref = document.getElementById('verseRef').value.trim();
   const tag = document.getElementById('verseTag').value;
@@ -622,17 +850,12 @@ function addSavedVerse() {
   save(); render();
 }
 
+// Learning
 function addLearning() {
   const title = document.getElementById('learning').value.trim();
   const notes = document.getElementById('learningNotes').value.trim();
   if (!title && !notes) return;
-  if (editState.learningEntries !== null) {
-    data.learningEntries[editState.learningEntries] = { ...data.learningEntries[editState.learningEntries], title, notes };
-    editState.learningEntries = null;
-    document.getElementById('learnSaveBtn').textContent = 'Save entry';
-  } else {
-    data.learningEntries.push({ title, notes, date: new Date().toLocaleDateString(), isoDate: todayKey() });
-  }
+  data.learningEntries.push({ title, notes, date: new Date().toLocaleDateString(), isoDate: todayKey() });
   document.getElementById('learning').value = '';
   document.getElementById('learningNotes').value = '';
   save(); render();
@@ -643,15 +866,36 @@ function deleteEntry(key, idx) {
   data[key].splice(idx, 1);
   save(); render();
 }
-
 function toggleTodayFilter(key) {
   filters[key] = !filters[key];
   document.getElementById('filter-' + key).textContent = filters[key] ? 'Show: Today' : 'Show: All';
   render();
 }
-
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function formatActivityHtml(x) {
+  let meta = [];
+  if (x.golfTee) meta.push(`Teed off: ${escapeHtml(x.golfTee)}`);
+  if (x.golfType) meta.push(escapeHtml(x.golfType));
+  if (x.golfScore) meta.push(`Score: <strong>${escapeHtml(x.golfScore)}</strong>`);
+  if (x.matchType) meta.push(escapeHtml(x.matchType));
+  if (x.duration) meta.push(`${x.duration} min`);
+  return `<strong>${escapeHtml(x.type)}</strong>${meta.length ? ' · ' + meta.join(' · ') : ''}${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`;
+}
+
+function renderFilteredActivities(containerId, filterType) {
+  const items = data.activities
+    .map((x, idx) => ({ x, idx }))
+    .filter(({ x }) => x.type === filterType)
+    .reverse();
+  document.getElementById(containerId).innerHTML = items.length ? items.map(({ x, idx }) =>
+    `<div class="entry">
+      <div class="entry-content">${formatActivityHtml(x)}<div class="muted">${x.date || ''}</div></div>
+      <div class="entry-actions"><button class="del-btn" onclick="deleteEntry('activities', ${idx})">Delete</button></div>
+    </div>`
+  ).join('') : `<p class="muted" style="margin-top:8px">No ${filterType} entries yet.</p>`;
 }
 
 function renderList(id, key, format, editFnName) {
@@ -660,7 +904,6 @@ function renderList(id, key, format, editFnName) {
     .map((x, idx) => ({ x, idx }))
     .filter(({ x }) => !filters[key] || entryDateKey(x) === t)
     .reverse();
-
   document.getElementById(id).innerHTML = items.length ? items.map(({ x, idx }) =>
     `<div class="entry">
       <div class="entry-content">${format(x)}<div class="muted">${x.date || ''}</div></div>
@@ -711,6 +954,19 @@ function render() {
   document.getElementById('todayFaithDone').textContent = `${todayFaithCount}/${faithHabits.length}`;
   document.getElementById('todayLabel').textContent = new Date().toLocaleDateString();
 
+  // Weight Progress
+  const wStart = Number(goals.weightStart) || 110;
+  const wCur = Number(goals.weightCurrent) || 110;
+  const wGoal = Number(goals.weightGoal) || 120;
+  const wPct = Math.max(0, Math.min(100, Math.round(((wCur - wStart) / Math.max(wGoal - wStart, 1)) * 100)));
+  document.getElementById('weightInput').value = wCur;
+  document.getElementById('weightGoalInput').value = wGoal;
+  document.getElementById('progWeightTxt').textContent = `${wCur} / ${wGoal}`;
+  document.getElementById('progWeightBar').style.width = wPct + '%';
+  document.getElementById('nutWeightTxt').textContent = `${wCur} / ${wGoal}`;
+  document.getElementById('nutWeightBar').style.width = wPct + '%';
+
+  // Progress Bars
   document.getElementById('progProteinTxt').textContent = `${todayProtein} / ${goals.protein}g`;
   document.getElementById('progProteinBar').style.width = Math.min(100, Math.round(todayProtein / goals.protein * 100)) + '%';
   document.getElementById('progWaterTxt').textContent = `${todayWater} / ${goals.water} glasses`;
@@ -718,19 +974,32 @@ function render() {
   document.getElementById('progActiveTxt').textContent = `${todayActive} / ${goals.active} min`;
   document.getElementById('progActiveBar').style.width = Math.min(100, Math.round(todayActive / goals.active * 100)) + '%';
 
-  document.getElementById('mealCount').textContent = data.meals.length;
-  document.getElementById('activityCount').textContent = data.activities.length;
-  document.getElementById('faithCount').textContent = data.faithEntries.length + data.prayerRequests.length + data.sermonNotes.length;
-  document.getElementById('learningCount').textContent = data.learningEntries.length;
+  // Golf Stats
+  const golfRounds = data.activities.filter(a => a.type === 'Golf' && Number(a.golfScore) > 0);
+  const whiteScores = golfRounds.filter(r => r.golfTee === 'Whites').map(r => Number(r.golfScore));
+  const blueScores = golfRounds.filter(r => r.golfTee === 'Blues').map(r => Number(r.golfScore));
+  const bestWhite = whiteScores.length ? Math.min(...whiteScores) : null;
+  const bestBlue = blueScores.length ? Math.min(...blueScores) : null;
+  const broke80 = golfRounds.some(r => Number(r.golfScore) < 80);
 
+  document.getElementById('hcpInput').value = golfStats.handicap;
+  document.getElementById('golfHcpStat').textContent = golfStats.handicap;
+  document.getElementById('dashHcp').textContent = golfStats.handicap;
+  document.getElementById('golfBestWhiteStat').textContent = bestWhite ?? '--';
+  document.getElementById('dashBestWhite').textContent = bestWhite ?? '--';
+  document.getElementById('golfBestBlueStat').textContent = bestBlue ?? '--';
+  document.getElementById('dashBestBlue').textContent = bestBlue ?? '--';
+  document.getElementById('dashBreak80').textContent = broke80 ? 'DONE!' : 'Goal';
+
+  // Goal inputs
   document.getElementById('goalProtein').value = goals.protein;
   document.getElementById('goalWater').value = goals.water;
   document.getElementById('goalActive').value = goals.active;
 
+  // Faith prompt & checklist
   const pIdx = new Date().getDate() % dailyPrompts.length;
   document.getElementById('dailyPrompt').textContent = dailyPrompts[pIdx].text;
   document.getElementById('dailyPromptRef').textContent = dailyPrompts[pIdx].ref;
-
   document.getElementById('faithChecklist').innerHTML = faithHabits.map(h => {
     const checked = !!todayChecks[h.id];
     return `<label class="check-item ${checked ? 'done' : ''}">
@@ -739,13 +1008,12 @@ function render() {
     </label>`;
   }).join('');
 
+  // Lists
   renderList('meals', 'meals', x => `<strong>${escapeHtml(x.name)}</strong> · ${x.protein}g protein`, 'editMeal');
-  renderList('activities', 'activities', x => {
-    let extra = '';
-    if (x.golfType) extra += ` · ${escapeHtml(x.golfType)}`;
-    if (x.golfScore) extra += ` · Score: ${escapeHtml(x.golfScore)}`;
-    return `<strong>${escapeHtml(x.type)}</strong> · ${x.duration} min${extra}${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`;
-  }, 'editActivity');
+  renderFilteredActivities('golfList', 'Golf');
+  renderFilteredActivities('padelList', 'Padel');
+  renderFilteredActivities('pickleList', 'Pickleball');
+  renderList('activities', 'activities', formatActivityHtml);
 
   renderList('faithEntries', 'faithEntries', x => {
     let parts = [];
@@ -780,17 +1048,17 @@ function render() {
   renderList('savedVersesList', 'savedVerses', x => `<strong>${escapeHtml(x.ref)}</strong><span class="tag">${escapeHtml(x.tag)}</span>${x.text ? '<br>' + escapeHtml(x.text) : ''}`);
   renderList('learningEntries', 'learningEntries', x => `<strong>${escapeHtml(x.title)}</strong>${x.notes ? '<br>' + escapeHtml(x.notes) : ''}`);
 
+  // Badges
   const golfCount = data.activities.filter(a => a.type === 'Golf').length;
-  const answeredCount = data.prayerRequests.filter(p => p.answered).length;
   const badges = [
     { icon: '🌱', title: 'First Step', desc: 'Log your first entry', unlocked: totalLogs >= 1 },
     { icon: '🔥', title: '3-Day Streak', desc: '3 days in a row', unlocked: streak >= 3 },
     { icon: '⚡', title: '7-Day Streak', desc: '7 days in a row', unlocked: streak >= 7 },
-    { icon: '💧', title: 'Hydrated', desc: 'Hit water goal today', unlocked: todayWater >= goals.water },
-    { icon: '⛳', title: 'Golf Focus', desc: 'Log 5 golf sessions', unlocked: golfCount >= 5 },
-    { icon: '🙏', title: 'Faithful', desc: 'Check off all 5 habits today', unlocked: todayFaithCount === faithHabits.length },
-    { icon: '✨', title: 'Answered', desc: 'Mark 1 answered prayer', unlocked: answeredCount >= 1 },
-    { icon: '🏆', title: 'Dedicated', desc: 'Reach 25 total logs', unlocked: totalLogs >= 25 }
+    { icon: '⛳', title: 'Break 80', desc: 'Score under 80', unlocked: broke80 },
+    { icon: '🏌️', title: 'Single Digit', desc: 'Reach 9 handicap or lower', unlocked: golfStats.handicap < 10 },
+    { icon: '💪', title: 'Goal Weight', desc: `Hit ${wGoal}`, unlocked: wCur >= wGoal },
+    { icon: '🙏', title: 'Faithful', desc: 'All 5 habits today', unlocked: todayFaithCount === faithHabits.length },
+    { icon: '🏆', title: 'Golf Focus', desc: 'Log 5 golf sessions', unlocked: golfCount >= 5 }
   ];
   document.getElementById('badgesList').innerHTML = badges.map(b =>
     `<div class="badge ${b.unlocked ? 'unlocked' : ''}">
@@ -799,6 +1067,7 @@ function render() {
     </div>`
   ).join('');
 
+  // 7-day report & charts
   const cutoffStr = dateKeyOffset(6);
   const wMeals = data.meals.filter(x => entryDateKey(x) >= cutoffStr).length;
   const wActs = data.activities.filter(x => entryDateKey(x) >= cutoffStr);
@@ -806,11 +1075,9 @@ function render() {
   const wFaith = data.faithEntries.filter(x => entryDateKey(x) >= cutoffStr).length;
   const wLearn = data.learningEntries.filter(x => entryDateKey(x) >= cutoffStr).length;
   document.getElementById('report').textContent =
-    `Last 7 days: ${wMeals} meals | ${wActs.length} workouts/golf (${wMins} min) | ${wFaith} reflections | ${wLearn} learning notes | ${todayWater} glasses today.`;
+    `Last 7 days: ${wMeals} meals | ${wActs.length} workouts/sports (${wMins} min) | ${wFaith} reflections | ${wLearn} learning notes | ${todayWater} glasses today.`;
 
-  const labels = [];
-  const activeSeries = [];
-  const waterSeries = [];
+  const labels = [], activeSeries = [], waterSeries = [];
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   for (let i = 6; i >= 0; i--) {
     const dk = dateKeyOffset(i);
@@ -824,7 +1091,7 @@ function render() {
 }
 
 function exportData() {
-  const backup = { version: 2, exportedAt: new Date().toISOString(), data, waterLog, faithChecklistLog, goals };
+  const backup = { version: 3, exportedAt: new Date().toISOString(), data, waterLog, faithChecklistLog, goals, golfStats, customColors };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -843,6 +1110,8 @@ function importData(event) {
       if (parsed.waterLog) waterLog = parsed.waterLog;
       if (parsed.faithChecklistLog) faithChecklistLog = parsed.faithChecklistLog;
       if (parsed.goals) goals = parsed.goals;
+      if (parsed.golfStats) golfStats = parsed.golfStats;
+      if (parsed.customColors) { customColors = parsed.customColors; localStorage.setItem('customColors', JSON.stringify(customColors)); applyColorsToCSS(); }
       save(); render();
       document.getElementById('syncStatus').textContent = 'Backup imported successfully!';
     } catch {
